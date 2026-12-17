@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PRF",
+  "definition_names": [],
+  "theorem_names": [
+    "PRF.sec2_rank_finite",
+    "PRF.sec2_completion_iso",
+    "PRF.sec2_small_rank",
+    "PRF.sec2_s_zero",
+    "PRF.sec2_torsionFree_indicable",
+    "PRF.eq1_subgroup_quotients",
+    "PRF.eq2_dim",
+    "PRF.eq2_surj",
+    "PRF.lemma_5_1",
+    "PRF.lemma_5_1_in_G",
+    "PRF.lemma_5_2_step",
+    "PRF.prop71_swindle",
+    "PRF.sec8_frobenius_action",
+    "PRF.sec9_dim_H1",
+    "PRF.sec9_H2_vanishing",
+    "PRF.sec9_rank",
+    "PRF.sec9_H2_zero_HNN",
+    "PRF.sec9_finite_detection",
+    "PRF.thmA_of_inputs"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
