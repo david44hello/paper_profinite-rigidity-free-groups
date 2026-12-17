@@ -1,0 +1,946 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns,decorations.pathreplacing,positioning,calc}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\definecolor{GreenProved}{HTML}{15803D}
+\definecolor{GreenProvedFill}{HTML}{86EFAC}
+\definecolor{GreenPrior}{HTML}{059669}
+\definecolor{GreenPriorFill}{HTML}{D1FAE5}
+\definecolor{RedExcluded}{HTML}{DC2626}
+\definecolor{RedExcludedFill}{HTML}{FCA5A5}
+\definecolor{GrayOpen}{HTML}{E2E8F0}
+\definecolor{GrayOpenEdge}{HTML}{64748B}
+\definecolor{BlueAccent}{HTML}{1D4ED8}
+\definecolor{BlueAccentFill}{HTML}{BFDBFE}
+\definecolor{AmberAccent}{HTML}{D97706}
+\definecolor{AmberAccentFill}{HTML}{FDE68A}
+\definecolor{Ink}{HTML}{111827}
+\definecolor{InkMuted}{HTML}{4B5563}
+
+\hypersetup{
+  pdftitle={Remeslennikov's (1976) Conjecture Proved; Finite Quotients Uniquely Identify Free Groups},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{openquestion}[lemma]{Open Question}
+\newtheorem{conjecture}[lemma]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\title[Profinite Rigidity of Free Groups]{Remeslennikov's (1976) Conjecture Proved; Finite Quotients Uniquely Identify Free Groups}
+\author{Dave Goel}
+\subjclass[2020]{Primary 20E26; Secondary 20E05, 20E08, 20E18, 20F67, 20J06}
+\keywords{profinite rigidity, free groups, Remeslennikov's conjecture, acylindrical HNN extensions, group cohomology, Lang--Weil estimates}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove Remeslennikov's conjecture for free groups: if a finitely generated residually finite group and a free group have the same finite quotients, then they are isomorphic. No finite presentation, subgroup separability, or geometric hypothesis on the competing group is required. Passing to a finite-index subgroup, we build an acylindrical HNN extension of a finite-rank free group in which both edge maps identify free factors. To rule out nonfree splittings, we use boundary geometry of hyperbolic one-ended factors to control compactly supported cohomology over an edge group. We then form a correspondence between marked representation varieties and apply Hrushovski's twisted Lang--Weil theorem to detect any nonzero group-ring cohomology class in a finite-dimensional module over a finite field. The deduction of the main results from the stated inputs is verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The deduction of Theorems~A and~B from the results of Sections~3--8 (which are not formalized except as listed here) is verified in Lean~4, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. In detail, we verify the rank formula~\eqref{eq:1}, formula~\eqref{eq:2} over finite fields, Lemma~\ref{lem:5.1}, the final step of Lemma~\ref{lem:5.2} (given~\cite[Theorem~1.1]{JZ}), the vanishing of $H^2(W,M)$ for the splitting of Section~\ref{sec:5}, the passage from Propositions~\ref{prop:7.1} and~\ref{prop:8.1} to Theorem~B, and the deduction of Theorem~A from four explicit inputs: \cite[Theorem~1.1]{JZ}, Stallings' theorem~\cite{S}, the splitting of Sections~\ref{sec:3}--\ref{sec:6}, and Propositions~\ref{prop:7.1} and~\ref{prop:8.1}. Lean source: \url{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/v2/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+Fifty years ago, V.~N.~Remeslennikov posed Problem~5.48 in \emph{The Kourovka Notebook}~\cite{K}: if two finitely generated residually finite groups have the same set of finite homomorphic images and one of them is free, must they be isomorphic? Equivalently, is every finitely generated free group $F_r$ determined up to isomorphism by its profinite completion $\widehat{F}_r$? This question has stood as a central open problem of the profinite rigidity program, highlighted in Alan Reid's 2018 ICM survey~\cite[Question~4.1]{Re18}, Jaikin-Zapirain~\cite[Conjecture~1]{JZ}, and Morales~\cite[\S1.1]{Mo}.
+
+What makes Remeslennikov's question subtle is its contrast with finite nilpotent quotients. For nonabelian free groups ($r \ge 2$), Baumslag~\cite{B67} built infinitely many nonfree finitely generated \emph{parafree} groups---residually nilpotent groups sharing all lower central series quotients with $F_r$ (see~\cite[p.~2]{JZ}). Finite nilpotent quotients never pin down $F_r$ when $r \ge 2$. Even when all finite quotients agree, earlier rigidity results assumed extra structure on the competing group $G$. Wilton~\cite{W18} proved rigidity when $G$ is a limit group (a finitely generated fully residually free group). Jaikin-Zapirain~\cite{JZ} proved that every $G$ with $\widehat{G} \simeq \widehat{F}_r$ is residually-$p$ for every prime $p$ (hence parafree and locally indicable, meaning every nontrivial finitely generated subgroup maps onto $\mathbb{Z}$) and residually finite rationally solvable (RFRS). Morales~\cite{Mo} showed that every two-generated subgroup of $G$ is free and extended rigidity to the abelian-hierarchy class $\mathcal{H}_{\mathrm{ab}}$, built from finitely generated residually free groups by amalgams and HNN extensions along virtually abelian subgroups and closed under finite-index overgroups. Recently, Tursunbaev and Ignatev~\cite[Theorem~1.1]{TI} proved Baumslag's strong parafree conjecture ($H_2(G)=0$ and $\operatorname{cd} G \le 2$ for every finitely generated parafree group, together with a $p$-power-index normal subgroup mapping onto $\mathbb{Z}$ with free kernel when $G$ is nontrivial), which applies directly to $G$. Full profinite rigidity of $F_r$, however, remained open.
+
+\begin{theoremA}
+Let $G$ be a finitely generated residually finite group. Suppose that the finite groups occurring as quotients of $G$ are exactly those occurring as quotients of a free group $F$. Then $G$ is isomorphic to $F$.
+\end{theoremA}
+
+The parenthetical question in~\cite[Problem~5.48]{K} concerning free soluble groups is separate. Figure~\ref{fig:rigidity-hierarchy} illustrates how Theorem~A collapses the entire finite-quotient genus to $\{F_r\}$ inside the nested hierarchy of profinite genera, and Table~\ref{tab:milestones} summarizes the earlier milestones.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+\node[anchor=west, font=\small\bfseries, text=Ink] at (-7.1, 2.15)
+  {(a) Previously known across quotient genera of $F_r$ ($r \ge 2$)};
+
+\filldraw[fill=RedExcludedFill!60, draw=RedExcluded, line width=1.1pt, rounded corners=7pt]
+  (-7.10, -1.35) rectangle (7.10, 1.80);
+\fill[pattern=crosshatch, pattern color=RedExcluded!48, rounded corners=7pt]
+  (-7.10, -1.35) rectangle (7.10, 1.80);
+
+\filldraw[fill=GrayOpen, draw=GrayOpenEdge, dashed, line width=1.0pt, rounded corners=6pt]
+  (-6.80, -1.12) rectangle (3.95, 1.52);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!58, rounded corners=6pt]
+  (-6.80, -1.12) rectangle (3.95, 1.52);
+
+\filldraw[fill=GrayOpen!75, draw=Ink, line width=1.1pt, rounded corners=5pt]
+  (-6.50, -0.90) rectangle (0.95, 1.24);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!42, rounded corners=5pt]
+  (-6.50, -0.90) rectangle (0.95, 1.24);
+
+\filldraw[fill=GreenPriorFill, draw=GreenPrior, line width=1.0pt, rounded corners=4pt]
+  (-6.25, -0.70) rectangle (-2.40, 0.96);
+
+\filldraw[fill=GreenProvedFill!45, draw=GreenPrior, line width=0.9pt, rounded corners=3.5pt]
+  (-6.08, -0.52) rectangle (-3.92, 0.68);
+
+\node[fill=white, fill opacity=0.93, text opacity=1, inner sep=2.5pt, rounded corners=2pt,
+      text=RedExcluded!80!black, font=\scriptsize, align=center] at (5.52, 0.22)
+  {\textbf{Parafree genus}\\(resid.\ nilpotent)\\[2pt]Infinitely many\\nonfree groups};
+
+\node[fill=white, fill opacity=0.93, text opacity=1, inner sep=2.5pt, rounded corners=2pt,
+      text=InkMuted, font=\scriptsize, align=center] at (2.45, 0.20)
+  {\textbf{Prosolvable}\\\textbf{genus}\\(resid.\ finite-\\solvable)\\[2pt]Open};
+
+\node[fill=white, fill opacity=0.93, text opacity=1, inner sep=2.5pt, rounded corners=2pt,
+      text=Ink, font=\scriptsize, align=center] at (-0.72, 0.17)
+  {\textbf{Finite genus}\\(resid.\ finite, $\widehat{G} \simeq \widehat{F}_r$)\\[2pt]\color{InkMuted}Open outside $\mathcal{H}_{\mathrm{ab}}$};
+
+\node[text=GreenProved!80!black, font=\scriptsize\bfseries, align=center] at (-3.16, 0.13)
+  {Class\\$\mathcal{H}_{\mathrm{ab}}$};
+
+\node[text=GreenProved!85!black, font=\scriptsize\bfseries] at (-5.00, 0.36)
+  {Limit groups};
+
+\filldraw[fill=GreenProved, draw=white, line width=0.8pt] (-5.30, -0.18) circle (3.2pt);
+\node[anchor=west, font=\footnotesize\bfseries, text=Ink] at (-5.13, -0.18) {$F_r$};
+
+\begin{scope}[yshift=-3.95cm]
+\node[anchor=west, font=\small\bfseries, text=Ink] at (-7.1, 2.15)
+  {(b) This paper (Theorem~A): the finite-quotient genus collapses to $\{F_r\}$};
+
+\filldraw[fill=RedExcludedFill!60, draw=RedExcluded, line width=1.1pt, rounded corners=7pt]
+  (-7.10, -1.35) rectangle (7.10, 1.80);
+\fill[pattern=crosshatch, pattern color=RedExcluded!48, rounded corners=7pt]
+  (-7.10, -1.35) rectangle (7.10, 1.80);
+
+\filldraw[fill=GrayOpen, draw=GrayOpenEdge, dashed, line width=1.0pt, rounded corners=6pt]
+  (-6.80, -1.12) rectangle (3.95, 1.52);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!58, rounded corners=6pt]
+  (-6.80, -1.12) rectangle (3.95, 1.52);
+
+\filldraw[fill=GreenProved, draw=GreenProved!50!black, line width=1.4pt, rounded corners=5pt]
+  (-6.50, -0.90) rectangle (0.95, 1.24);
+
+\filldraw[fill=GreenPriorFill, draw=GreenPrior, line width=0.9pt, rounded corners=4pt]
+  (-6.25, -0.70) rectangle (-2.40, 0.96);
+
+\filldraw[fill=GreenProvedFill!45, draw=GreenPrior, line width=0.8pt, rounded corners=3.5pt]
+  (-6.08, -0.52) rectangle (-3.92, 0.68);
+
+\node[fill=white, fill opacity=0.93, text opacity=1, inner sep=2.5pt, rounded corners=2pt,
+      text=RedExcluded!80!black, font=\scriptsize, align=center] at (5.52, 0.22)
+  {\textbf{Parafree genus}\\(resid.\ nilpotent)\\[2pt]Infinitely many\\nonfree groups};
+
+\node[fill=white, fill opacity=0.93, text opacity=1, inner sep=2.5pt, rounded corners=2pt,
+      text=InkMuted, font=\scriptsize, align=center] at (2.45, 0.20)
+  {\textbf{Prosolvable}\\\textbf{genus}\\(resid.\ finite-\\solvable)\\[2pt]Open};
+
+\node[text=white, font=\scriptsize, align=center] at (-0.72, 0.17)
+  {\textbf{Theorem~A:}\\[2pt]\textbf{all f.g.\ resid.\ finite $G$}\\\textbf{with $\widehat{G} \simeq \widehat{F}_r$}\\\textbf{satisfy $G \simeq F_r$}};
+
+\node[text=GreenProved!80!black, font=\scriptsize\bfseries, align=center] at (-3.16, 0.13)
+  {Class\\$\mathcal{H}_{\mathrm{ab}}$};
+
+\node[text=GreenProved!85!black, font=\scriptsize\bfseries] at (-5.00, 0.36)
+  {Limit groups};
+
+\filldraw[fill=GreenProved, draw=white, line width=0.8pt] (-5.30, -0.18) circle (3.2pt);
+\node[anchor=west, font=\footnotesize\bfseries, text=Ink] at (-5.13, -0.18) {$F_r$};
+\end{scope}
+
+\begin{scope}[yshift=-5.82cm]
+\filldraw[fill=GreenPriorFill, draw=GreenPrior, line width=0.8pt] (-7.05, -0.11) rectangle (-6.65, 0.13);
+\node[anchor=west, font=\scriptsize, text=Ink] at (-6.55, 0.01) {Previously proved rigid};
+
+\filldraw[fill=GreenProved, draw=GreenProved!50!black, line width=0.9pt] (-3.15, -0.11) rectangle (-2.75, 0.13);
+\node[anchor=west, font=\scriptsize, text=Ink] at (-2.65, 0.01) {Proved rigid here};
+
+\filldraw[fill=GrayOpen, draw=GrayOpenEdge, dashed, line width=0.8pt] (0.20, -0.11) rectangle (0.60, 0.13);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!40] (0.20, -0.11) rectangle (0.60, 0.13);
+\node[anchor=west, font=\scriptsize, text=Ink] at (0.70, 0.01) {Open};
+
+\filldraw[fill=RedExcludedFill!60, draw=RedExcluded, line width=0.8pt] (2.10, -0.11) rectangle (2.50, 0.13);
+\fill[pattern=crosshatch, pattern color=RedExcluded!35] (2.10, -0.11) rectangle (2.50, 0.13);
+\node[anchor=west, font=\scriptsize, text=Ink] at (2.60, 0.01) {Non-rigid (infinitely many nonfree)};
+\end{scope}
+\end{tikzpicture}
+\caption{Nested genus landscape for finitely generated free groups $F_r$ ($r \ge 2$). Throughout, $G$ is finitely generated. Panel~(a) shows previously known rigidity subclasses inside the finite-quotient genus alongside the open prosolvable shell and Baumslag's non-rigid infinite parafree genus. Panel~(b) shows what this paper proves: Theorem~A collapses the entire finite-quotient genus to $\{F_r\}$ with no further assumption on $G$.}
+\label{fig:rigidity-hierarchy}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Milestones on Remeslennikov's conjecture and the pronilpotent contrast for finitely generated residually finite groups $G$.}
+\label{tab:milestones}
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+Year & Reference & Hypothesis on $G$ & Conclusion \\
+\midrule
+1967 & Baumslag~\cite{B67} & Residually nilpotent, same nilpotent quotients ($r \ge 2$) & Non-rigid (infinitely many nonfree parafree groups) \\
+1976 & Remeslennikov~\cite{K} & Same finite quotients as $F_r$ & Poses Kourovka Problem~5.48 \\
+2018 & Wilton~\cite{W18} & Limit group with $\widehat{G} \simeq \widehat{F}_r$ & $G \simeq F_r$ \\
+2023 & Jaikin-Zapirain~\cite{JZ} & Arbitrary f.g.\ residually finite, $\widehat{G} \simeq \widehat{F}_r$ & Residually-$p$ for all $p$, parafree, locally indicable, RFRS \\
+2024 & Morales~\cite{Mo} & $\widehat{G} \simeq \widehat{F}_r$ (general / class $\mathcal{H}_{\mathrm{ab}}$) & All $2$-gen.\ subgroups free; $G \simeq F_r$ for $G \in \mathcal{H}_{\mathrm{ab}}$ \\
+2026 & Tursunbaev--Ignatev~\cite{TI} & Nontrivial f.g.\ parafree (applies to $G$) & $H_2(G)=0$, $\operatorname{cd} G \le 2$, virt.\ free-by-$\mathbb{Z}$ \\
+2026 & \textbf{Theorem~A} & \textbf{Arbitrary f.g.\ residually finite, $\widehat{G} \simeq \widehat{F}_r$} & \textbf{$G \simeq F_r$ unconditionally} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Architecture of the proof}
+Our proof runs in two parts along the chain
+\[
+\begin{aligned}
+ G &\xrightarrow{\;\S\S\ref{sec:2}\text{--}\ref{sec:5}\;} W = \operatorname{HNN}(V, B) \xrightarrow{\;\S\ref{sec:6}\;} \text{acylindrical, hyperbolic} \\
+   &\xrightarrow{\;\text{Euler char.}\;} H^2(W,M)=0\ \text{for all finite } M \xrightarrow{\;\text{Thm.~B}\;} W\text{ free} \xrightarrow{\;\text{\cite{S}}\;} G\text{ free}.
+\end{aligned}
+\]
+
+In Sections~\ref{sec:2}--\ref{sec:6} we lift a basis of $G^{\mathrm{ab}}$ to $x_1,\ldots,x_r$ and adjoin extra generators $y_1,\ldots,y_s$. Since $G$ is RFRS, Fisher's Novikov-cohomology theorem~\cite[Proposition~3.2]{F} (building on Kielak~\cite{Ki}) gives us a finite-index subgroup $H \le G$ and a character $\chi : H \to \mathbb{Z}$ over whose positive and negative Novikov rings a square $y$-block $U$ of Fox derivatives is invertible (Lemma~\ref{lem:3.1}). Here we truncate $U^{-1}$ in both Novikov rings to push all $y$-edges in the infinite cyclic cover into a bounded height slab, and from a Laurent-twist identity we bound the $x$-supports of all relators and split off two infinite free tails from a finitely generated middle $B_0$ (Lemma~\ref{lem:4.1}).
+
+Using a cocycle argument in finite $p$-modules, we prove that no element of nonzero height normalizes a nontrivial finitely generated subgroup of $\ker\chi$ (Lemma~\ref{lem:5.1}). This obstruction shows that $B_0$ is free (Lemma~\ref{lem:5.2}), gives us a finite-index HNN extension $W = \langle V, t \mid t b t^{-1} = \alpha(b)\ (b \in B)\rangle$ where $V$ and $B$ are finite-rank free and both $B$ and $\alpha(B)$ are free factors of $V$, and proves that our splitting is acylindrical (Lemma~\ref{lem:6.1}).
+
+In Sections~\ref{sec:7}--\ref{sec:9} we show that no nonfree group with such a splitting hides cohomological dimension two from all finite coefficient modules.
+
+\begin{theoremB}
+Let $W$ be an HNN extension of a free group $V$ of finite rank, with both embeddings of the finite-rank free edge group identifying it with a free factor of $V$. Assume that the pointwise stabilizers of all sufficiently long segments of the Bass--Serre tree are trivial. If $W$ is not free, then for each prime field $k$ of positive characteristic there exists a finite-dimensional left $kW$-module $M$ with $H^2(W,M)\ne 0$.
+\end{theoremB}
+
+Closed hyperbolic surface groups already give concrete nonfree examples that satisfy all hypotheses of Theorem~B. For genus two, the group $W = \langle a,b,c,t \mid tct^{-1} = [a,b]c\rangle$ splits over free factors $\langle c\rangle$ and $\langle [a,b]c\rangle$ of $F(a,b,c)$ with trivial stabilizers on segments of length two; here $H^2(W,k) \ne 0$.
+
+For Theorem~B we invoke Martin's combination theorem to see that $W$ is hyperbolic and that its edge group $A \le V$ is quasiconvex. By Stallings' theorem we split $W$ into a free group and one-ended hyperbolic factors $J$, restricting the top cohomology module $D = H^2(W,kW)$ to $kA$. Outside a bounded neighborhood of a quasiconvex subgroup $K \le J$ (the intersection of $J$ with a conjugate of $A$), we build an equivariant outward forest and use Bonk--Kleiner linear connectedness of the connected boundary $\partial_\infty J$ so that we can sweep distant edge coboundaries off to infinity via locally finite $2$-chains that stay far from $K$ (Lemma~\ref{lem:7.2}). If we stabilize by a countably generated free summand and let $D^+$ be $D \oplus (kW)^{(\mathbb{N})}$, then we split the restriction $D^+|_{kA}$ into a finitely presented $kA$-module plus a free $kA$-module (Proposition~\ref{prop:7.1}).
+
+In Section~\ref{sec:8} we lift any nonzero class $z \in D$ to a finite-dimensional $kW$-module (Proposition~\ref{prop:8.1}). Inspired by Borisov and Sapir's method for mapping tori~\cite{BS}, we look for a finite-field representation of $V$ whose two edge restrictions differ by a Frobenius power, so that coordinatewise Frobenius supplies the stable-letter action. By tracking a finite-dimensional $k$-subspace of $D^+$ with its partial generator actions, we define smooth geometrically irreducible marked representation varieties $\mathcal{X}$ for $V$ and $\mathcal{Y}$ for $A$ with two restriction morphisms $p_0, p_1 : \mathcal{X} \to \mathcal{Y}$.
+
+The free $kA$-summand from Proposition~\ref{prop:7.1} ensures that both $p_0$ and $p_1$ are dominant. Slicing $\mathcal{X}$ by a simultaneous relative transcendence basis gives us an irreducible subvariety on which both projections are dominant and quasi-finite, and Hrushovski's twisted Lang--Weil theorem in the form of Shuddhodan and Varshavsky~\cite[Corollary~1.7]{SV} then supplies our Frobenius-twisted point. For our subgroup $W \le G$ from Section~\ref{sec:5}, the profinite completion gives $H^2(W,M) = 0$ for every finite-dimensional $kW$-module $M$. Theorem~B then shows that $W$ is free, and Stallings' theorem gives $G \simeq F$.
+
+\subsection*{Relation to the parafree method}
+By~\cite[p.~2 and Theorem~1.1]{JZ}, every group $G$ as in Theorem~A is residually-$p$ for all primes $p$ and is in particular parafree. Tursunbaev and Ignatev~\cite[Theorem~1.1]{TI} proved Baumslag's strong parafree conjecture, showing that every finitely generated parafree group has trivial second homology and cohomological dimension at most two, and when nontrivial it admits for every prime $p$ a normal subgroup of $p$-power index mapping onto $\mathbb{Z}$ with free kernel (which also gives finite presentability via the coherence criterion of Fisher and S\'anchez-Peralta quoted in~\cite[\S1]{TI}).
+
+In Sections~\ref{sec:3}--\ref{sec:5} we adapt their Fox-derivative elimination, tail separation, and normalizer argument from~\cite[\S\S3--4]{TI}. Here we work over an arbitrary finite cover supplied by Fisher's theorem~\cite[Proposition~3.2]{F}, retain all connected components of the basis-generator subgraph, and use Laurent twists of finite-quotient representations to control all relators. Since we prove the first part in full in the exact form we need later, we use no result from~\cite{TI}. Our new contribution begins with the free-factor HNN splitting of Section~\ref{sec:5}, its acylindricity in Section~\ref{sec:6}, and the finite-coefficient detection theorem (Theorem~B) in Sections~\ref{sec:7}--\ref{sec:9}.
+
+\subsection*{Conventions}
+For graphs of groups we use standard conventions, where a one-loop HNN extension with vertex group $V$, edge group $A$, and embeddings $i_0, i_1 : A \to V$ has stable letter $t$ that satisfies $t i_0(a) t^{-1} = i_1(a)$. All group cohomology of discrete groups is ordinary group cohomology.
+
+\section{Finite quotients and cocycles}\label{sec:2}
+
+Here we let $r$ be the rank of $F$. It is finite since the ranks of elementary abelian quotients of $G$ are bounded. By~\cite[Corollary~3.2.8]{RZ} (see also~\cite[\S1]{JZ}), equality of finite quotients is equivalent to an isomorphism of profinite completions
+\[
+ \widehat{G} \simeq \widehat{F}_r.
+\]
+Indeed, by compactness we obtain compatible finite surjections in both directions. Since a finitely generated profinite group has only finitely many open normal subgroups of any given index, preimages under a surjective endomorphism permute them, which means that its kernel is trivial and Hopficity holds. If $r = 0$ or $r = 1$, then residual finiteness and abelianization give $G \simeq F_r$. From here on we assume $r \ge 2$.
+
+For every finite-index subgroup $U \le G$ we set
+\begin{equation}\label{eq:1}
+ a(U) = 1 + [G:U](r-1).
+\end{equation}
+Its profinite completion $\widehat{U}$ is free profinite of rank $a(U)$. By taking normal cores we see that the finite-index topology on $U$ is induced from $G$. Inside the corresponding open subgroup of $\widehat{F}_r$, the intersection with $F_r$ is dense, carries its full profinite topology, and is free of rank $a(U)$ by the covering graph of an $r$-petal rose. In particular, we read $U^{\mathrm{ab}} \simeq \mathbb{Z}^{a(U)}$ from its finite abelian quotients.
+
+For any finite-dimensional representation $M$ of $U$ over a finite field with finite image $Q$, crossed homomorphisms correspond bijectively to lifts of the action map,
+\[
+ Z^1(U, M) \;\simeq\; \bigl\{\text{homomorphisms } U \to M \rtimes Q \text{ lifting } U \twoheadrightarrow Q\bigr\}.
+\]
+Every such lift extends uniquely to $\widehat{U}$, where we may prescribe values freely on a free profinite basis of rank $a(U)$. Hence we have
+\begin{equation}\label{eq:2}
+ \dim Z^1(U,M) = a(U)\dim M.
+\end{equation}
+By the same lifting check, we see that every surjection $M_1 \twoheadrightarrow M_2$ of finite $U$-modules induces a surjection $Z^1(U, M_1) \twoheadrightarrow Z^1(U, M_2)$.
+
+In Section~\ref{sec:3} we also need a lower bound on $\dim Z^1(U, M)$ when $M$ is a finite-image representation of $U$ over a number field $E$. If we sum translates of a lattice under the finite image, then we get a $U$-stable lattice and localize so that it is free over a localization $R$ of $\mathcal{O}_{E}$. By recording values on $l$ generators of $U$, we embed $Z^1(U,M)$ into $E^{l m_0}$ (where we let $m_0$ be $\dim M$), cut out by possibly infinitely many homogeneous linear equations. If we reduce modulo infinitely many primes and apply~\eqref{eq:2} in positive characteristic, then every finite subset of these rows has rank $\le (l - a(U))m_0$, hence all minors of size $(l - a(U))m_0 + 1$ vanish. Thus $\dim Z^1(U, M) \ge a(U) m_0$, which is all we need in Section~\ref{sec:3}.
+
+By~\cite[Theorem~1.1]{JZ} we have that $G$ is residually-$p$ for every prime $p$. Every nontrivial finitely generated subgroup of $G$ maps onto $\mathbb{Z}/p\mathbb{Z}$ for infinitely many primes $p$, and its abelianization is infinite and maps onto $\mathbb{Z}$. Hence $G$ is both torsion-free and locally indicable. From~\cite[Proposition~4.1]{JZ} we also get that $G$ is RFRS, with a witnessing chain of normal subgroups of $p$-power index.
+
+\section{Eliminating columns in an arbitrary finite cover}\label{sec:3}
+
+A basis of $G^{\mathrm{ab}} \simeq \mathbb{Z}^r$ lifts to elements $x_1,\ldots,x_r \in G$, which we complete to a finite generating tuple $x_1,\ldots,x_r, y_1,\ldots,y_s$ of $G$. If $s = 0$, then the surjection $F_r \twoheadrightarrow G$ induces an isomorphism on profinite completions by Hopficity and is injective since $F_r$ is residually finite, hence $G \simeq F_r$. We therefore assume $s > 0$.
+
+Our goal in this section is a finite-index subgroup $H \le G$ with a character $\chi : H \to \mathbb{Z}$ such that we can invert a square $y$-block $U$ of Fox derivatives over \emph{both} Novikov rings $\mathcal{N}_{\chi}$ and $\mathcal{N}_{-\chi}$ and prove~\eqref{eq:3} for every cycle. Later in Section~\ref{sec:4}, we truncate $U^{-1}$ in $\mathcal{N}_{\pm\chi}$ so that we push all $y$-edges from both ends into a bounded slab, and from~\eqref{eq:3} we bound the $x$-supports of all relations and split off infinite free tails.
+
+The presentation of $G$ on $x_1,\ldots,x_r, y_1,\ldots,y_s$ with \emph{all} relators has Cayley graph $\mathcal{C}$ with directed edges $g \to gz$ for every generator $z$ under the left $G$-action, where we fix one orientation per edge for chains. Any edge path in $\mathcal{C}$ is represented by the row of its signed edges weighted by initial vertices, and for a relator based at $1$ we read off its Fox derivatives in $\mathbb{Q}G$, while the boundary of a path from $g$ to $h$ is $h - g$.
+
+Since every $y_j$ agrees modulo $[G,G]$ with a word in $x_1,\ldots,x_r$, we write $y_j$ as an $x$-word times a product of commutators and pick $s$ relators whose exponent sums in $y_1,\ldots,y_s$ form the $s \times s$ identity matrix $I_s$. In the $x$- and $y$-columns, we let $(V_0 \;\; U_0)$ be the matrix of rows of these $s$ selected relators.
+
+\begin{lemma}\label{lem:3.1}
+There exist a finite-index subgroup $H \le G$ and an epimorphism $\chi : H \to \mathbb{Z}$ with the following properties.
+\begin{enumerate}
+\item For each connected component of the $x$-edge subgraph of $H \backslash \mathcal{C}$, the character $\chi$ is nonzero on some loop in that component.
+\item Set $d = [G:H]$. Translate each of the $s$ selected rows by coset representatives for $H \backslash G$ and express them in the corresponding left $\mathbb{Q}H$-bases of edges, giving a matrix $(V \;\; U)$. Then the square $sd \times sd$ block $U$ is invertible over both Novikov rings $\mathcal{N}_{\chi}$ and $\mathcal{N}_{-\chi}$ of $\mathbb{Q}H$.
+\item Every finite rational cycle $(v_x, v_y)$ in $\mathcal{C}$ satisfies, in both rings $\mathcal{N}_{\chi}$ and $\mathcal{N}_{-\chi}$,
+\begin{equation}\label{eq:3}
+ v_x = v_y U^{-1} V.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+In~\cite[Lemma~3.2]{TI} an analogous elimination uses finite $p$-quotients, but here we work over $\mathcal{N}_\chi$, the ring of formal $\mathbb{Q}$-linear series on $H$ whose support meets $\{h \in H : \chi(h) \le c\}$ in a finite set for every $c \in \mathbb{R}$, and we take every inverse $U^{-1}$ in~\eqref{eq:3} inside its respective Novikov ring.
+
+\begin{proof}
+Under augmentation $\epsilon : \mathbb{Q}G \to \mathbb{Q}$ we have $\epsilon(U_0) = I_s$, which is invertible. Since $G$ is RFRS, from universality of the Hughes-free division ring~\cite[Corollary~1.3, p.~3, and Proposition~4.4, p.~19]{J21} (recalled in~\cite[\S4.2]{JZ}) we deduce that $U_0$ is invertible over the rational division ring of fractions $\mathcal{D}_{\mathbb{Q}G}$. Indeed, its cokernel dimension over $\mathcal{D}_{\mathbb{Q}G}$ is $\le$ the augmented cokernel dimension, which is zero. As in~\cite[\S\S2.1--2.2]{F}, $\mathcal{D}_{\mathbb{Q}G}$ is the Linnell division ring.
+
+Over $\mathbb{Q}G$ we form the two-term chain complex of finite free left modules
+\[
+ 0 \longrightarrow P_1 \xrightarrow{\;\cdot U_0\;} P_0 \longrightarrow 0,
+ \qquad P_1 = P_0 = (\mathbb{Q}G)^s,
+\]
+whose differential is right multiplication on rows by $U_0$. Its degree-one cohomology with coefficients in $\mathcal{D}_{\mathbb{Q}G}$ vanishes, and we need no finite resolution of $\mathbb{Q}$. By Fisher's theorem~\cite[Proposition~3.2, p.~381]{F} (a cohomological analogue of Kielak~\cite[Theorem~5.2]{Ki}), we get a finite-index subgroup $H \le G$ and an antipodally symmetric open set $\mathcal{U} \subset H^1(H,\mathbb{R})$ whose closure contains the restriction image of $H^1(G,\mathbb{R})$. For every $\phi \in \mathcal{U}$ the cochain map over $\mathcal{N}_{\phi}$ is surjective. In our coset bases we read it as left multiplication on columns by $U$.
+
+If we intersect a witnessing normal chain of $G$ with $H$ or $\ker\phi$ ($\phi \in \mathcal{U}$), then both subgroups inherit RFRS since maps to torsion-free abelian groups restrict to such maps. For any nonzero integral $\phi \in \mathcal{U}$ we divide by its content and embed $\mathcal{N}_{\phi}$ into a skew Laurent series division ring~\cite[\S4.2]{JZ}. Over a division ring any surjective endomorphism of a finite-dimensional space is bijective. Hence the right inverse of $U$ over $\mathcal{N}_{\phi}$ is also a left inverse in the division ring and in $\mathcal{N}_{\phi}$.
+
+In $H \backslash \mathcal{C}$ every connected component of the $x$-edge subgraph carries a loop given by a positive power of $x_1$. A character of $G$ sending $x_1 \mapsto 1$ is nonzero on every such loop, and its restriction to $H$ lies in $\overline{\mathcal{U}}$. Inside $\mathcal{U}$ we pick a rational character that avoids the finitely many hyperplanes where those component loops vanish, and we rescale it by a positive rational to get an epimorphism $\chi : H \to \mathbb{Z}$. Since $\mathcal{N}_{\pm\chi}$ depends only on the ray of $\pm\chi$, we obtain~(1) and~(2).
+
+For~(3) we fix any finite quotient $Q$ of $H$ and let $\rho$ be its regular permutation representation of dimension $q = |Q|$. Since every series in $\mathcal{N}_\chi$ has only finitely many terms at any given height, the map
+\begin{equation}\label{eq:4}
+ h \longmapsto X^{\chi(h)} \rho(h)
+\end{equation}
+defines a ring homomorphism $\mathcal{N}_\chi \to M_q(\mathbb{Q}((X)))$, $\sum a_h h \mapsto \sum a_h X^{\chi(h)} \rho(h)$, and similarly $\mathcal{N}_{-\chi} \to M_q(\mathbb{Q}((X^{-1})))$. At every root of unity $X = \zeta$, formula~\eqref{eq:4} gives us a finite-image representation $\rho_\zeta$ of $H$ over a number field. Equivariant $\rho_\zeta$-valued cochains on $\mathcal{C}$ vanishing on all cycles form a space of dimension $\ge (a(H) + d - 1)q = rdq$. Indeed, if we integrate a closed cochain from vertex $1$, then we get a function $f$ with $f(1) = 0$ and $f(hg) = c(h) + h \cdot f(g)$ for a crossed homomorphism $c \in Z^1(H, \rho_\zeta)$. In the reverse direction, $c$ and arbitrary values at the remaining $d - 1$ coset representatives determine $f$ and its coboundary, hence our lower bound from Section~\ref{sec:2} yields dimension $\ge (a(H) + d - 1)q = rdq$.
+
+Since $\mathcal{C}$ has $(r+s)dq$ edge coordinates, any finite list of cycle rows containing the $sd$ selected translates has rank $\le (r+s)dq - rdq = sdq$ at every root of unity $X = \zeta$. Every minor is a Laurent polynomial in $X$, hence that rank bound $sdq$ holds over $\mathbb{Q}(X)$. Under~\eqref{eq:4} the Novikov inverse of $U$ maps to an inverse over $\mathbb{Q}((X))$, hence $U$ is invertible over $\mathbb{Q}(X)$ and the $sd$ selected rows attain rank $sdq$. If we append any single cycle row $(v_x, v_y)$, then we get~\eqref{eq:3} over $\mathbb{Q}(X)$, and from the expansions at $X = 0$ and $X = \infty$ we obtain our two Laurent series identities since the two Novikov inverses map to the two Laurent inverses. At any fixed height the coefficient of $v_x - v_y U^{-1} V$ has finite support in $H$, which we separate by a finite quotient $Q$ since $H$ is residually finite, and since the elements of $Q$ are linearly independent in $\rho$, every coefficient vanishes.
+\end{proof}
+
+\section{The middle and the tails}\label{sec:4}
+
+Here we let $N$ be $\ker\chi$ and let $\mathcal{C}_N$ be $N \backslash \mathcal{C}$, the infinite cyclic cover of $H \backslash \mathcal{C}$ with positive deck generator $\tau$. We fix coset representatives for $H \backslash G$ as in Lemma~\ref{lem:3.1}, including $1$, assign height $\chi(h)$ to $hg$ for every representative $g$, and give every directed edge the height of its initial vertex. Heights descend to $\mathcal{C}_N$, shift by $1$ under $\tau$, and have finite level sets in $\mathcal{C}_N$, so any path of bounded length changes height by a bounded amount.
+
+\begin{lemma}\label{lem:4.1}
+The subgroup $N$ decomposes as a free product of a finitely generated subgroup $B_0$ and a free group on two tails of generators: for some integers $l > 0$ and $K_0 \ge 0$, there are $m = ld(r-1)$ families of generators $\{x_{j,n} : 1 \le j \le m,\; |n| > K_0\}$ such that
+\[
+ N = B_0 * F\bigl(x_{j,n} : 1 \le j \le m,\; |n| > K_0\bigr),
+\]
+and a lift $t \in H$ of $\tau^l$ acts on the tails by $\alpha(x_{j,n}) = t x_{j,n} t^{-1} = c_j x_{j,n+1} c_j^{-1}$ whenever $|n|, |n+1| > K_0$, for fixed elements $c_j \in N$.
+\end{lemma}
+
+The geometry of this cyclic-cover decomposition is shown in Figure~\ref{fig:cyclic-cover-hnn} in Section~\ref{sec:5}.
+
+\begin{proof}
+\noindent\textbf{Bounding $y$-edges.}
+First we bound the heights of $y$-edges in loops while we allow all $x$-edges. In $\mathcal{C}$ we take a $y$-edge of height $0$ with unit row $e$. Since $U$ has finite support, we pick a finite truncation $c$ of $eU^{-1}$ in $\mathcal{N}_{-\chi}$ so that $e - cU$ is supported solely at strictly negative heights. If we subtract the cycle $(cV, cU)$, then we obtain the finite chain
+\[
+ (-cV,\; e - cU),
+\]
+which shares the boundary of $e$. Inside any connected component of its support the total boundary is zero, hence its support joins the two endpoints of $e$ (or we take the empty path if they coincide). We can therefore replace every height-$0$ $y$-edge, with the same endpoints, by a path of $x$-edges and $y$-edges at strictly negative heights in a fixed finite interval. Using $\mathcal{N}_{\chi}$ gives us our symmetric replacement at strictly positive heights. Since only $sd$ edge types occur, $H$-translation carries our replacements to all heights. We fix $D_0 \ge 1$ that bounds the absolute height change of all replacement $y$-edges.
+
+Every element of $N$ is represented by a based loop in $\mathcal{C}_N$ lifted to a path from $1$ in $\mathcal{C}$. If a $y$-edge lies above height $D_0$, then we replace it downward (introducing only positive levels); if one lies below $-D_0$, then we replace it upward (introducing only negative levels). By induction on the maximal excess we obtain a representative path whose $y$-edges all have heights in $[-D_0, D_0]$.
+
+\medskip
+\noindent\textbf{Straightening the $x$-components.}
+In $\mathcal{C}_N$ we simplify every connected component of the $x$-edge subgraph. Downstairs in $H \backslash \mathcal{C}$ the $i$-th $x$-component is a degree-$d_i$ cover of the $r$-petal rose and has rank $1 + d_i(r-1)$. By Lemma~\ref{lem:3.1}(1) $\chi$ maps its fundamental group onto $l_i \mathbb{Z}$ for some $l_i > 0$. Upstairs in $\mathcal{C}_N$ it lifts to $l_i$ components permuted by $\tau$, and $\tau^{l_i}$ stabilizes every component.
+
+Downstairs we take $H \cdot 1$ as the base vertex of its component and pick a base vertex in every other component. Inside every component we collapse a finite maximal tree and apply Nielsen basis changes (which lift elementary integer operations), so that we obtain a based free basis with one loop of height $l_i$ and $d_i(r-1)$ loops of height $0$. Its infinite cyclic cover is a line with $d_i(r-1)$ loop edges at every integer vertex. If we replace every $x$-component by this line-with-loops graph and reattach all $y$-edges via fixed tree paths, then we preserve $\pi_1$, keep all $y$-edges and our lifted basepoint, and shift $x$-edge heights equivariantly by uniformly bounded amounts.
+
+Since $\mathcal{C}_N$ is connected, we take these lines as spanning trees in the modified $x$-components, join them by a finite tree of $y$-edges, and let $l > 0$ be a common multiple of all $l_i$. Under $\tau^l$ the loop edges fall into
+\begin{equation}\label{eq:5}
+ \sum_i l_i \, d_i(r-1) \cdot \frac{l}{l_i} = l d (r-1) = m
+\end{equation}
+orbits, which we index by $n \in \mathbb{Z}$ so that $\tau^l$ adds $1$. Every loop edge gives us a based generator $x_{j,n}$ via our spanning-tree paths. Along any line, if we compare the $\tau^l$-translate of a tree path with the tree path to the translated loop, then both paths cancel their common terminal segment along the line and we get a comparison loop independent of $n$. If we include a fixed path from our base vertex to its translate representing a lift $t \in H$ of $\tau^l$, then we have $\alpha(x_{j,n}) = c_j x_{j,n+1} c_j^{-1}$ for every $n \in \mathbb{Z}$ with fixed $c_j \in N$.
+
+\medskip
+\noindent\textbf{Splitting off the free tails.}
+By our replacement argument above, $N$ is generated by the finitely many non-tree $y$-edges at heights in $[-D_0, D_0]$ and all loop generators $x_{j,n}$, and following the cancellation argument of~\cite[Lemma~4.1]{TI}, we prove that the outer loop generators form a free factor.
+
+Given any relation among these generators, when we carry the graph equivalences back to $\mathcal{C}$ it lifts to a cycle whose $y$-edges lie in a fixed finite height interval $I$, since the joining tree uses finitely many $y$-edges. If we enlarge $I$ so that it is nonempty, then we read uniform lower and upper bounds on its $x$-edge heights from~\eqref{eq:3}. Indeed, every nonzero term in $v_y U^{-1} V$ occurs at a sum of a height in $I$ and a height in the support of $U^{-1} V$, hence $\mathcal{N}_{\chi}$ bounds those $x$-heights below and $\mathcal{N}_{-\chi}$ bounds them above on the same finite row.
+
+The surjection of the based fundamental group of the modified graph onto $N$ induces an $N$-cover $\widetilde{\Gamma}_N$, and we lift both graph homotopy equivalences between $\widetilde{\Gamma}_N$ and $\mathcal{C}$ fixing chosen base lifts so that their composites are homotopic to the identity relative to the basepoint. Since backtracks cancel in any graph, homotopic paths with fixed endpoints share the same edge chain, and our lifted equivalence displaces heights by a uniform bound. On $\widetilde{\Gamma}_N$ we therefore obtain a common integer $K_0 \ge 0$ such that the edge chain of every relation has coefficient $0$ at every lift of a loop edge with $|n| > K_0$.
+
+As our middle subgroup inside $N$, we let $B_0$ be generated by the loop generators with $|n| \le K_0$ and the finitely many permitted $y$-generators. If the natural map $B_0 * F(x_{j,n} : |n| > K_0) \to N$ had a nontrivial kernel, then we could choose a nonempty reduced relation $w$ with as few outer letters as possible, written letter by letter on the outer free syllables. Since $B_0 \le N$, $w$ involves an outer letter, and after cyclic reduction and inversion if needed we may assume $w$ starts with a positive outer letter. Its lifted non-tree edge has coefficient $0$ in the chain, hence the lifted path of $w$ traverses that edge again with the opposite sign, which only the inverse of the same letter can achieve. Since the lifted endpoints agree and tree paths are unique, the intervening subword represents $1$ in $N$, which either produces a shorter nonempty reduced relation or contradicts reducedness. Thus $B_0 * F(x_{j,n} : |n| > K_0) \to N$ is injective.
+\end{proof}
+
+\section{Freeness of the middle and the splitting}\label{sec:5}
+
+In Lemma~\ref{lem:5.1} we prove a single normalizer obstruction from which we draw two conclusions: we show that the finitely generated middle $B_0$ is free (Lemma~\ref{lem:5.2}), and in Section~\ref{sec:6} we prove that the resulting HNN splitting is acylindrical (Lemma~\ref{lem:6.1}).
+
+\begin{lemma}\label{lem:5.1}
+No nontrivial finitely generated subgroup of $N$ is normalized by an element of $H$ on which $\chi$ is nonzero.
+\end{lemma}
+
+\begin{proof}
+Following~\cite[Lemma~4.2]{TI}, we fix a prime $p$ and let $H_0 = H$ with $H_{j+1} = H_j^p [H_j, H_j]$ be the characteristic $p$-series of $H$. Since $H$ is finitely generated, every $H_j$ has finite $p$-power index, and since $H$ is residually-$p$ while this series terminates in every finite $p$-group, we have $\bigcap_{j \ge 0} H_j = \{1\}$. Suppose $C \le N$ is nontrivial and finitely generated. We pick $j$ such that $C \le H_j$ and $C \not\le H_{j+1}$, so there is a homomorphism $f : H_j \to \mathbb{F}_p$ which is nonzero on $C$.
+
+Suppose $v \in H$ normalizes $C$ with $\chi(v) \ne 0$. If we replace $v$ by a positive power, then we may assume $v \in H_j$. For any integer $e \ge 1$ we let $M$ be the group ring $\mathbb{F}_p[u]/((u-1)^{p^e})$ of a cyclic group of order $p^e$ with generator $u$, on which $H_j$ acts via $u^{\chi(\cdot)}$. By the lifting property after~\eqref{eq:2}, we lift $f$ along the augmentation $M \twoheadrightarrow \mathbb{F}_p$ to a crossed homomorphism $\delta : H_j \to M$. When we pick $c \in C$ with $f(c) \ne 0$, the element $\delta(c)$ has nonzero augmentation and is a unit in the local ring $M$. Since $C \le \ker\chi$, the restriction $\delta|_C$ is additive and obeys
+\[
+ \delta(v^n c v^{-n}) = u^{n\chi(v)} \delta(c) \qquad (n \in \mathbb{Z}).
+\]
+These vectors span an $\mathbb{F}_p$-subspace of $\delta(C)$ whose dimension is the multiplicative order $\operatorname{ord}(u^{\chi(v)})$ in $M$. If we let $d(C)$ be the number of generators of $C$, then we obtain
+\[
+ \operatorname{ord}\bigl(u^{\chi(v)}\bigr) \le \dim_{\mathbb{F}_p} \delta(C) \le d(C) \qquad \text{for every } e \ge 1,
+\]
+which contradicts $\operatorname{ord}(u^{\chi(v)}) \to \infty$ as $e \to \infty$.
+\end{proof}
+
+Two Bass--Serre tree facts are needed both in the proof of Lemma~\ref{lem:5.2} and in Section~\ref{sec:6}. Suppose a group acts on a tree with trivial edge stabilizers. If we lift a maximal subtree of the quotient and adjoin one transporter per remaining edge, then we express the group as the free product of representatives of its vertex stabilizers and a free group, since a reduced path word with a noncancelled edge cannot represent $1$ when backtracking upstairs requires a nontrivial edge stabilizer. When a subgroup of a free product acts on the free-product tree, we apply this fact to get our Kurosh simultaneous free-factor decomposition by intersections with conjugates of the factors indexed by double cosets. In particular, every nontrivial freely indecomposable noncyclic subgroup fixes a unique vertex.
+
+\begin{lemma}\label{lem:5.2}
+The middle subgroup $B_0$ of Lemma~\ref{lem:4.1} is free of finite rank.
+\end{lemma}
+
+\begin{proof}
+Following the proof of~\cite[Theorem~1.1]{TI}, we decompose $B_0$ iteratively as a free product until every nontrivial factor is freely indecomposable. Every factor is a finitely generated retract of $B_0$, hence it has positive first Betti number by local indicability, and since first Betti numbers add across free products, the decomposition terminates.
+
+Suppose a noncyclic indecomposable factor occurs. By the tree facts we just recalled, every automorphism of $N$ maps any noncyclic factor into a conjugate of some noncyclic factor, and when we apply the inverse automorphism we get the reverse inclusion. Since distinct factor vertices have disjoint nonidentity stabilizers, both inclusions are equalities, hence every automorphism of $N$ permutes the finite nonempty set of conjugacy classes of noncyclic factors in $N$. Some positive power of conjugation by $t$, composed with an inner automorphism of $N$, then normalizes one noncyclic factor. That element has nonzero $\chi$-value, which contradicts Lemma~\ref{lem:5.1}. Every factor is therefore infinite cyclic, and $B_0$ is free of finite rank.
+\end{proof}
+
+With Lemma~\ref{lem:5.2} in hand, we assemble our finite-index HNN splitting shown in Figure~\ref{fig:cyclic-cover-hnn}, where we let $t \in H$ be a lift of $\tau^l$ and let $W$ be $\langle N, t \rangle$ of index $[G:W] = dl$. With $\alpha(x) = t x t^{-1}$ on $N$, we pick $K_1 \ge K_0$ large enough that $[-K_1, K_1]$ contains all original middle indices and all indices appearing in fixed words for $c_j$, $\alpha^{-1}(c_j)$, and the $\alpha^{\pm 1}$-images of the generators of $B_0$. When we absorb the remaining loop generators with $n \in [-K_1, K_1]$ into $B_0$, we enlarge $B_0$ to a free factor $B$ and let $L_-$ and $L_+$ be the free groups on the first omitted boundary levels $n = -(K_1+1)$ and $n = K_1+1$, which both have rank $m$. Then
+\begin{equation}\label{eq:6}
+ \alpha(B * L_-) = B * L_+.
+\end{equation}
+Both inclusions $\alpha(B * L_-) \subseteq B * L_+$ and $\alpha^{-1}(B * L_+) \subseteq B * L_-$ hold at the outer boundaries since
+\[
+ \alpha(x_{j,-K_1-1}) = c_j x_{j,-K_1} c_j^{-1} \in B, \qquad
+ \alpha^{-1}(x_{j,K_1+1}) = \alpha^{-1}(c_j)^{-1} x_{j,K_1} \alpha^{-1}(c_j) \in B.
+\]
+On absorbed levels in $[-K_1, K_1]$ both $\alpha$ and $\alpha^{-1}$ step $\le 1$ index past the interval on the opposite side, and by our choice of $K_1$ the images of the original generators of $B_0$ lie in $B$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+\filldraw[fill=GrayOpen, draw=GrayOpenEdge, dashed, line width=0.8pt, rounded corners=4pt]
+  (-6.70, -0.70) rectangle (-4.18, 1.32);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!22, rounded corners=4pt]
+  (-6.70, -0.70) rectangle (-4.18, 1.32);
+
+\filldraw[fill=AmberAccentFill!80, draw=AmberAccent, line width=1.1pt, rounded corners=4pt]
+  (-3.95, -0.70) rectangle (-2.45, 1.32);
+
+\filldraw[fill=BlueAccentFill!75, draw=BlueAccent, line width=1.2pt, rounded corners=4pt]
+  (-2.22, -0.70) rectangle (2.22, 1.32);
+
+\filldraw[fill=GreenProvedFill!80, draw=GreenProved, line width=1.2pt, rounded corners=4pt]
+  (2.45, -0.70) rectangle (3.95, 1.32);
+
+\filldraw[fill=GrayOpen, draw=GrayOpenEdge, dashed, line width=0.8pt, rounded corners=4pt]
+  (4.18, -0.70) rectangle (6.70, 1.32);
+\fill[pattern=north east lines, pattern color=GrayOpenEdge!22, rounded corners=4pt]
+  (4.18, -0.70) rectangle (6.70, 1.32);
+
+\draw[->, line width=1.0pt, Ink] (-6.92, -0.02) -- (6.92, -0.02);
+
+\foreach \x/\lab/\col/\pill in {
+  -6.05/{$\cdots$}/InkMuted/1,
+  -4.95/{$-K_1{-}2$}/InkMuted/1,
+  -3.20/{$-K_1{-}1$}/AmberAccent!70!black/0,
+  -1.45/{$-K_1$}/BlueAccent/0,
+   0.0/{$0$}/BlueAccent/0,
+   1.45/{$K_1$}/BlueAccent/0,
+   3.20/{$K_1{+}1$}/GreenProved/0,
+   4.95/{$K_1{+}2$}/InkMuted/1,
+   6.05/{$\cdots$}/InkMuted/1} {
+  \fill[Ink] (\x, -0.02) circle (2.0pt);
+  \draw[\col, line width=0.95pt] (\x, -0.02) .. controls (\x-0.28, 0.32) and (\x-0.04, 0.36) .. (\x, -0.02);
+  \draw[\col, line width=0.95pt] (\x, -0.02) .. controls (\x+0.04, 0.36) and (\x+0.28, 0.32) .. (\x, -0.02);
+  \ifnum\pill=1
+    \node[fill=white, fill opacity=0.93, text opacity=1, inner sep=1.5pt, rounded corners=1.5pt,
+          anchor=north, font=\scriptsize, text=Ink] at (\x, -0.18) {\lab};
+  \else
+    \node[anchor=north, font=\scriptsize, text=Ink] at (\x, -0.18) {\lab};
+  \fi
+}
+
+\draw[BlueAccent, densely dotted, line width=0.85pt] (-1.45, -0.02) to[bend right=24] (0, -0.02);
+\draw[BlueAccent, densely dotted, line width=0.85pt] (0, -0.02) to[bend right=24] (1.45, -0.02);
+
+\node[fill=white, fill opacity=0.92, text opacity=1, inner sep=2pt, rounded corners=2pt,
+      font=\scriptsize, text=Ink] at (-5.44, 0.92) {Left free tail};
+\node[font=\footnotesize\bfseries, text=AmberAccent!75!black] at (-3.20, 0.92) {$L_-$};
+\node[font=\scriptsize\bfseries, text=BlueAccent!80!black, align=center] at (0, 0.90)
+  {Middle free factor $B$\\[1pt]\normalfont(contains all $y$-generators)};
+\node[font=\footnotesize\bfseries, text=GreenProved!80!black] at (3.20, 0.92) {$L_+$};
+\node[fill=white, fill opacity=0.92, text opacity=1, inner sep=2pt, rounded corners=2pt,
+      font=\scriptsize, text=Ink] at (5.44, 0.92) {Right free tail};
+
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, AmberAccent!80!black, line width=1.1pt]
+  (-3.95, -0.88) -- (2.22, -0.88)
+  node[midway, below=6pt, font=\footnotesize\bfseries, text=AmberAccent!75!black] {$B * L_-$};
+
+\draw[decorate, decoration={brace, amplitude=5pt}, GreenProved, line width=1.3pt]
+  (-2.22, 1.48) -- (3.95, 1.48)
+  node[midway, above=6pt, font=\footnotesize\bfseries, text=GreenProved!80!black] {$V = B * L_+$};
+
+\draw[->, Ink, line width=1.1pt] (-3.20, 1.50) to[bend left=18]
+  node[above=2pt, font=\footnotesize, text=Ink] {$\alpha(B * L_-) = B * L_+$} (-0.75, 1.92);
+\end{tikzpicture}
+\caption{The infinite cyclic cover $\mathcal{C}_N = N \backslash \mathcal{C}$ organized into the middle free factor $B$ on $[-K_1,K_1]$, boundary levels $L_\pm$ at $\pm(K_1+1)$, and outer free tails. Since $\alpha(B * L_-) = B * L_+$, the finite-index subgroup $W = \langle N, t \rangle$ is an HNN extension of $V = B * L_+$ over $B$ in which both edge images are free factors of $V$.}
+\label{fig:cyclic-cover-hnn}
+\end{figure}
+
+Thus $W$ is the HNN extension
+\[
+ W = \langle V, t \mid t b t^{-1} = \alpha(b)\ (b \in B) \rangle, \qquad V = B * L_+,
+\]
+in which both $B$ and $\alpha(B)$ are free factors of $V$ by~\eqref{eq:6}. For the abstract HNN extension $\widetilde{W}$, the kernel of its exponent map is the union of finite strings of copies of $V$ along $\mathbb{Z}$ amalgamated consecutively along copies of $B$, and we map the $i$-th vertex copy to $\alpha^i(V) \le N$. If we start from $V$ and adjoin one copy on the right, then we freely attach a new positive tail level conjugated by words in earlier levels; on the left we apply~\eqref{eq:6} with $\alpha^{-1}$ so that we attach a new negative tail level. Since we can undo every conjugation separately, we preserve free generation relative to the previous subgroup. By induction every finite string embeds in $N$, their union is $N$, and the induced map on cyclic quotients is an isomorphism, so $\widetilde{W} \simeq W$.
+
+Since $V$ and $B$ are finite-rank free groups, from roses for $V$ and $B$ joined by two mapping cylinders we build a finite $2$-dimensional classifying complex $Y_W$ for $W$. Its universal cover $\widetilde{Y}_W$ is a tree of contractible spaces glued along contractible cylinders, which is contractible by induction over finite subtrees, so $Y_W$ is aspherical. The Euler characteristic of $Y_W$ is
+\begin{equation}\label{eq:7}
+ \chi_{\mathrm{top}}(W) = \bigl(1 - \operatorname{rank} V\bigr) - \bigl(1 - \operatorname{rank} B\bigr) = -m = 1 - a(W).
+\end{equation}
+In particular, both $W$ and $G$ are finitely presented.
+
+\section{Stabilizers along the tree}\label{sec:6}
+
+\begin{lemma}\label{lem:6.1}
+The HNN splitting of $W$ from Section~\ref{sec:5} is acylindrical: there exists an integer $L_1 \ge 1$ such that every segment of length $L_1$ in its Bass--Serre tree has trivial pointwise stabilizer.
+\end{lemma}
+
+\begin{proof}
+If $B = \{1\}$, then the claim is immediate. By the exponent map $\pi : W \to \mathbb{Z}$ sending $t \mapsto 1$, we orient the Bass--Serre tree $T$ of $W$ coherently so that $\pi$-height rises by $1$ along every oriented edge. Any segment in $T$ with nontrivial pointwise stabilizer is monotone, since if two distinct edges $e_1, e_2$ of the same type meet at a vertex $v$ with stabilizer $V_v$, then their stabilizers intersect trivially as a free factor is malnormal in a free group (and if that edge image is all of $V_v$, then we have only one incident edge of that type at $v$).
+
+On $T$ we fix a reference oriented edge $e_0$ whose stabilizer we identify with $B$. For every $n \ge 1$, we let $\mathcal{F}_n$ be the set of $B$-conjugacy classes of nontrivial pointwise stabilizers $\operatorname{Stab}_W(p)$ of forward segments $p$ of length $n$ starting at $e_0$. By induction on $n$ we prove that $\mathcal{F}_n$ is a \emph{free factor system} in $B$, which is a family of conjugacy classes represented by distinct simultaneous free factors of $B$. For $n = 1$ we have $\mathcal{F}_1 = \{[B]\}$.
+
+At the terminal vertex $v$ of $e_0$, with vertex stabilizer $V_v$ and second edge image $B_2 \le V_v$, outgoing next edges from $v$ correspond to cosets $g B_2$ in $V_v$, and for any such edge $e'$ we obtain the stabilizers of length-$n$ continuations from $e'$ as the transported representatives of $\mathcal{F}_n$ and their conjugates inside $\operatorname{Stab}_W(e') = g B_2 g^{-1}$. Since $B_2$ is a free factor of $V_v$, these subgroups form simultaneous free factors of $V_v$. If we intersect them with $B \le V_v$ via our Kurosh tree decomposition from Section~\ref{sec:5}, then we obtain simultaneous free factors of $B$ indexed without duplication by double cosets, since distinct factor vertices in a free product have disjoint nonidentity stabilizers.
+
+Since the sum of ranks of simultaneous free factors is $\le \operatorname{rank} B$, every system $\mathcal{F}_n$ is finite. If we drop the last edge of a segment, then $\mathcal{F}_{n+1}$ refines $\mathcal{F}_n$ under containment up to $B$-conjugacy, and inside any old factor the new factors it carries are simultaneous free factors by the same tree argument. For every $n$ we let $r_n = \sum_{[F]\in\mathcal{F}_n} \operatorname{rank}(F)$ be the total rank and let $c_n = |\mathcal{F}_n|$. Then $r_{n+1} \le r_n$, and if $r_{n+1} = r_n$, then every old factor is exhausted up to conjugacy by the new factors inside it. A proper refinement therefore strictly increases $c_n \le r_n$, hence the lexicographic pair
+\[
+ (r_n,\; r_n - c_n)
+\]
+strictly decreases at every proper step, and $\mathcal{F}_n$ stabilizes from some length $N_0$ onward.
+
+Suppose $\mathcal{F}_{N_0} \ne \emptyset$, and let $h \ge 1$ be the number of its maximal-rank classes. Among these maximal-rank classes we pick a representative $S_1 = \operatorname{Stab}_W(p)$ realized by a forward segment $p$ of length $n \ge N_0 + h + 1$, delete the first edge of $p$ to form $p'$, and let $S_2 = \operatorname{Stab}_W(p')$. At the common vertex $v$ of the first two edges of $p$, $S_1$ is a free factor of the first edge stabilizer and hence of $V_v$. Since $S_1 \le S_2 \le V_v$, from our Kurosh decomposition we deduce that $S_1$ is a free factor of $S_2$.
+
+We transport the first edge of $p'$ back to $e_0$ by an element $g_1 \in W$ of height $-1$. Since conjugation by $g_1$ preserves the free-factor inclusion $S_1 \le S_2$, maximal rank gives $S_1 = S_2$ after transport. If we repeat this deletion $h$ times, then the segment length stays $\ge N_0 + 1$ inside the stable range, which gives us $h + 1$ maximal-rank classes in $\mathcal{F}_{N_0}$ linked by conjugations of height $-1$ after we adjust within $B$ to fixed representatives. By the pigeonhole principle two classes repeat. If we compose the intervening transitions, then we obtain an element $w \in W$ with $\pi(w) \ne 0$ that normalizes a nontrivial finitely generated subgroup of $N$, which contradicts Lemma~\ref{lem:5.1}.
+\end{proof}
+
+\subsection*{Hyperbolicity of acylindrical free-factor HNN extensions}
+From here on we work in the setting of Theorem~B, where $W$ may be any acylindrical HNN extension of a finite-rank free group $V$ over a finite-rank free edge group $A$ identifying free factors on both sides. On the quotient graph of groups we subdivide the loop into $\ge 3$ edges to obtain a finite simplicial graph with its piecewise Euclidean metric. Then $W$ acts cocompactly and without inversions on the subdivided Bass--Serre tree $T'$, which is both $\operatorname{CAT}(0)$ and hyperbolic. Every vertex or edge stabilizer is finitely generated free (hence hyperbolic) with quasiconvex local inclusions since both edge images are free factors of $V$. Our segment-stabilizer hypothesis uniformly bounds the diameter of $\operatorname{Fix}_{T'}(H')$ for every infinite subgroup $H' \le W$, and subdivision alters that bound by at most a fixed factor plus an additive constant. From Martin's combination theorem in action form~\cite[Corollary following Theorem~2, p.~805]{M15} (see also~\cite[p.~34]{M14} and~\cite[Theorem~1.2, p.~196]{M17}), we deduce that $W$ is hyperbolic and that its vertex and edge subgroups are quasiconvex in $W$. Also $W$ is torsion-free, since every finite group acting without inversions on $T'$ fixes a vertex and all vertex groups are free.
+
+\section{Restriction of top cohomology}\label{sec:7}
+
+Throughout this section we fix a finite prime field $k$. For any nonfree group $W$ as in Theorem~B, we prove in Proposition~\ref{prop:7.1} that $D = H^2(W, kW)$ is nonzero, and for every finite-dimensional left $kW$-module $M$ we show in Section~\ref{sec:9} that $H^2(W,M) \simeq D_{\mathrm{right}} \otimes_{kW} M$. For our finite-dimensional detection step in Section~\ref{sec:8}, we first stabilize $D$ by a countably generated free summand and prove that the restriction to either edge group $A \le V$ splits as a finitely presented $kA$-module plus a free $kA$-module. That free $kA$-summand gives us the unconstrained parameters that make both restriction maps dominant in Section~\ref{sec:8}.
+
+Via inversion $w \mapsto w^{-1}$ we turn the usual right $kW$-module $H^2(W,kW)$ into a left $kW$-module. If we record the coefficient of $1 \in W$ on every upstairs cell, then we identify equivariant $kW$-valued cochains with finitely supported scalar cochains on the universal cover, so that right multiplication by $w^{-1}$ becomes left translation by $w$.
+
+\begin{proposition}\label{prop:7.1}
+If $W$ is not free, the left $kW$-module $D = H^2(W,kW)$ is nonzero and finitely presented over $kW$. For either edge image $A \le V$, the restriction of
+\begin{equation}\label{eq:8}
+ D^+ = D \oplus (kW)^{(\mathbb{N})}
+\end{equation}
+to $kA$ is isomorphic to a direct sum of a finitely presented $kA$-module and a free $kA$-module.
+\end{proposition}
+
+Before we prove Proposition~\ref{prop:7.1}, we establish our geometric restriction lemma for a single one-ended hyperbolic factor.
+
+\begin{lemma}\label{lem:7.2}
+Let $J$ be a one-ended hyperbolic group with a finite two-dimensional classifying complex, and let $K \le J$ be a quasiconvex subgroup. Restricted to $kK$, the module $H^2(J,kJ)$ is a quotient of a countably generated projective $kK$-module by a finitely generated submodule.
+\end{lemma}
+
+\begin{proof}
+Far from $K$ the Gromov boundary $\partial_\infty J$ is connected at every scale. We therefore sweep every distant nonforest edge $e$ off to infinity along a locally finite $2$-chain $S_e$ outside a collar of $K$. If we pair compactly supported $2$-cochains with our chains $S_e$, then we define a $kK$-linear retraction $P$ that splits the coboundary map on the free summand $E$ of distant nonforest edges,
+\[
+ C^2_c(X; k) = d(E) \oplus \ker P,
+\]
+and only finitely many near edge orbits remain to quotient out of the projective summand $\ker P$.
+
+Inside the finite classifying complex of $J$ we collapse a maximal tree and pass to its universal cover $X$, whose $1$-skeleton is a Cayley graph of $J$. Here we write $d_K(v)$ for the distance in this original Cayley graph from a vertex $v$ to $K$. We may adjoin finitely many generator edges given by bounded words and their defining $2$-cells and still preserve the equivariant homotopy type, but we measure all distances in the original graph, where we can replace added edges by bounded original paths.
+
+All constants in this proof are uniform over vertices and edges and depend only on the fixed hyperbolicity constant, quasiconvexity constant, and presentation. For visibility, the Morse lemma, and visual metrics we use~\cite[Lemmas~1.16--1.17 and pp.~278--279]{MM}. Since properness along a single ray would not suffice for our cochain splitting, we track the uniform distance bounds explicitly.
+
+For a vertex $v$ we choose a nearest vertex $b \in K$ and let $R$ be $d_K(v)$. Along a geodesic $[b,v]$, the point at distance $s$ from $b$ lies at distance $s$ from $K$ up to rounding inside edges. Hence there is a uniform constant $C_0$ such that
+\begin{equation}\label{eq:9}
+ (v \mid c)_b \le C_0 \qquad (c \in K),
+\end{equation}
+where $(x \mid y)_b = \tfrac{1}{2}\bigl(d(b,x) + d(b,y) - d(x,y)\bigr)$ is the Gromov product. Indeed, initial segments of $[b,v]$ and $[b,c]$ up to their Gromov product fellow-travel within a thin-triangle constant, and $[b,c]$ lies in a bounded neighborhood of $K$ by quasiconvexity. If we split triangles at their comparison-tripod centers and pass to limits for rays, then we get the two standard thin-triangle bounds
+\[
+ (x \mid z)_b \ge \min\bigl\{(x \mid y)_b,\; (y \mid z)_b\bigr\} - O(1),
+\]
+and points at equal parameter $s \le (x \mid y)_b$ on two geodesics from $b$ lie within uniformly bounded distance.
+
+In particular, if a geodesic ray $\gamma$ from $b$ has endpoint $\xi \in \partial_\infty J$ that satisfies $(v \mid \xi)_b \ge R - C_1$ for a fixed allowance $C_1$, then for all sufficiently large $R$ we have
+\begin{equation}\label{eq:10}
+ d_K(\gamma(s)) \ge s - C_2 \qquad (s \ge 0),
+\end{equation}
+where $C_2$ depends only on $C_1$ and the fixed geometry. From $(v \mid \xi)_b \ge R - C_1$ and~\eqref{eq:9} we bound $(\xi \mid c)_b$ uniformly for all $c \in K$ and hence bound $(\gamma(s) \mid c)_b$ uniformly, from which~\eqref{eq:10} follows by definition of the Gromov product.
+
+\medskip
+\noindent\textbf{An outward forest.}
+By visibility~\cite[Lemma~1.16]{MM}, some geodesic ray from $b$ passes uniformly close to $v$. If we apply~\eqref{eq:10} with the visibility allowance and advance a fixed distance along the ray, then we find a vertex $v'$ at distance $\le L$ from $v$ with $d_K(v') \ge R + 1$, for fixed constants $L$ and $R_0$ (with $R \ge R_0$). We adjoin generator edges for all nonidentity elements of word length $\le L$, and we enlarge $L$ if needed so that it covers the original edges as well. Since $K$ acts freely on vertices, we choose one outward-oriented edge from every vertex with $d_K(v) \ge R_0$ to such a successor equivariantly under left $K$-translation. Since $d_K$ strictly rises along every chosen edge and every vertex has out-degree $\le 1$, these edges form our forest, and we let $P_v$ be the infinite forward path from $v$.
+
+When we replace added edges by their defining words, every $P_v$ is uniformly quasi-geodesic since $n$ steps have length $\le Ln$ and raise $d_K$ by $\ge n$. The concatenation $[b,v] \cup P_v$ is likewise uniformly quasi-geodesic since $d_K$ rises at unit speed along $[b,v]$. For any edge $e$ from $v$ to $w$ with $d_K(v), d_K(w) \ge R_0$, the bound $|d_K(v) - d_K(w)| \le L$ implies that $[b,v] \cup e \cup P_w$ is also uniformly quasi-geodesic with a uniform additive error.
+
+\medskip
+\noindent\textbf{Filling the prescribed boundary.}
+Suppose $e$ is a nonforest edge from $v$ to $w$ with $R = d_K(v)$ sufficiently large. We build a locally finite $2$-chain $S_e$ in $X$ (Figure~\ref{fig:outward-forest-fan}) that satisfies
+\begin{equation}\label{eq:11}
+ \partial S_e = e + P_w - P_v, \qquad
+ d_K(\operatorname{supp} S_e) \ge R - C_3,
+\end{equation}
+which means that every vertex incident to a $2$-cell in $\operatorname{supp} S_e$ has $d_K \ge R - C_3$. If $v = w$, then $P_v = P_w$ and we fill the loop $e$ by a translate of a fixed finite filling. Otherwise we apply the Morse lemma~\cite[Lemma~1.17]{MM} to finite initial segments of $[b,v] \cup P_v$ and $[b,v] \cup e \cup P_w$ and take diagonal subsequences by local finiteness so that we obtain geodesic rays from $b$ to $\xi, \eta \in \partial_\infty J$ staying at uniformly bounded distance from the two quasi-geodesic paths. Since both rays pass near $v$ at parameter $R$, we have $(\xi \mid \eta)_b \ge R - O(1)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+\fill[RedExcludedFill!40] (-6.8, 0) rectangle (6.8, 1.18);
+\fill[GreenPriorFill!45] (-6.8, 1.18) rectangle (6.8, 4.22);
+
+\draw[Ink, line width=1.8pt] (-6.8, 0) -- (6.8, 0);
+\node[anchor=north west, font=\footnotesize\bfseries, text=Ink] at (-6.75, -0.10)
+  {Quasiconvex subgroup $K$ ($d_K = 0$)};
+\fill[Ink] (0, 0) circle (2.2pt);
+\node[anchor=north, font=\footnotesize, text=Ink] at (0.65, -0.10) {$b \in K$};
+
+\draw[RedExcluded, dashed, line width=0.9pt] (-6.8, 1.18) -- (6.8, 1.18);
+\node[fill=white, fill opacity=0.94, text opacity=1, draw=RedExcluded, line width=0.6pt,
+      rounded corners=2.5pt, inner sep=3.5pt, anchor=east, text=RedExcluded!75!black,
+      font=\scriptsize, align=right] at (6.55, 0.59)
+  {Avoided collar $d_K < R - C_3$};
+
+\draw[InkMuted, densely dotted, line width=0.9pt] (0, 0) -- (-1.38, 1.62);
+\node[font=\scriptsize, text=InkMuted, anchor=east] at (-0.82, 0.72) {$[b,v]$};
+
+\fill[GreenProvedFill!70]
+  (-1.38, 1.62) -- (1.38, 1.62) -- (1.76, 2.40) -- (2.06, 3.12) -- (2.26, 3.74)
+  -- (2.38, 4.20) -- (-2.38, 4.20) -- (-2.26, 3.74) -- (-2.06, 3.12) -- (-1.76, 2.40) -- cycle;
+
+\draw[BlueAccent, line width=1.4pt] (-6.7, 4.08) .. controls (-2.6, 4.34) and (2.6, 4.34) .. (6.7, 4.08);
+\node[anchor=south, font=\footnotesize\bfseries, text=BlueAccent] at (0, 4.72)
+  {Connected boundary $\partial_\infty J$ (linearly connected, visual metric $\rho_b$)};
+
+\draw[GreenProved, line width=1.0pt] (-1.76, 2.40) -- (0, 2.40) -- (1.76, 2.40);
+\draw[GreenProved, line width=0.85pt] (-2.06, 3.12) -- (-1.03, 3.12) -- (0, 3.12) -- (1.03, 3.12) -- (2.06, 3.12);
+\draw[GreenProved, line width=0.75pt] (-2.26, 3.74) -- (2.26, 3.74);
+
+\foreach \xa/\ya/\xb/\yb in {
+  -1.38/1.62/0/2.40, 1.38/1.62/0/2.40,
+  -1.76/2.40/-1.03/3.12, 0/2.40/-1.03/3.12, 0/2.40/0/3.12, 0/2.40/1.03/3.12, 1.76/2.40/1.03/3.12,
+  -2.06/3.12/-1.52/3.74, -1.03/3.12/-1.52/3.74, -1.03/3.12/-0.76/3.74,
+  0/3.12/-0.76/3.74, 0/3.12/0/3.74, 0/3.12/0.76/3.74,
+  1.03/3.12/0.76/3.74, 1.03/3.12/1.52/3.74, 2.06/3.12/1.52/3.74} {
+  \draw[GreenPrior, line width=0.65pt] (\xa, \ya) -- (\xb, \yb);
+}
+\foreach \x/\y in {-1.76/2.40, 0/2.40, 1.76/2.40, -2.06/3.12, -1.03/3.12, 0/3.12, 1.03/3.12, 2.06/3.12} {
+  \fill[GreenProved] (\x, \y) circle (1.5pt);
+}
+
+\draw[GreenProved, line width=1.6pt] (-1.38, 1.62) -- (-1.76, 2.40) -- (-2.06, 3.12) -- (-2.26, 3.74) -- (-2.38, 4.24);
+\draw[GreenProved, line width=1.6pt] (1.38, 1.62) -- (1.76, 2.40) -- (2.06, 3.12) -- (2.26, 3.74) -- (2.38, 4.24);
+\draw[->, GreenProved, line width=1.4pt] (-1.76, 2.40) -- (-1.92, 2.78);
+\draw[->, GreenProved, line width=1.4pt] (1.76, 2.40) -- (1.92, 2.78);
+
+\draw[->, AmberAccent!80!black, line width=1.7pt] (-1.28, 1.62) -- (1.28, 1.62);
+\node[fill=white, fill opacity=0.92, text opacity=1, inner sep=1.8pt, rounded corners=1.5pt,
+      font=\scriptsize\bfseries, text=AmberAccent!70!black] at (0, 1.85) {nonforest edge $e$};
+
+\filldraw[fill=AmberAccent, draw=Ink, line width=0.7pt] (-1.38, 1.62) circle (2.3pt);
+\filldraw[fill=AmberAccent, draw=Ink, line width=0.7pt] (1.38, 1.62) circle (2.3pt);
+\node[anchor=east, font=\footnotesize\bfseries, text=Ink] at (-1.52, 1.62) {$v$};
+\node[anchor=west, font=\footnotesize\bfseries, text=Ink] at (1.52, 1.62) {$w$};
+
+\filldraw[fill=BlueAccent, draw=white, line width=0.7pt] (-2.38, 4.24) circle (2.2pt);
+\filldraw[fill=BlueAccent, draw=white, line width=0.7pt] (2.38, 4.24) circle (2.2pt);
+\node[anchor=south, font=\footnotesize\bfseries, text=BlueAccent] at (-2.38, 4.32) {$\xi$};
+\node[anchor=south, font=\footnotesize\bfseries, text=BlueAccent] at (2.38, 4.32) {$\eta$};
+
+\node[anchor=east, font=\footnotesize\bfseries, text=GreenProved!80!black] at (-2.05, 2.15) {$P_v$};
+\node[anchor=west, font=\footnotesize\bfseries, text=GreenProved!80!black] at (2.05, 2.15) {$P_w$};
+
+\node[fill=white, fill opacity=0.94, text opacity=1, draw=GreenProved, line width=0.7pt,
+      rounded corners=2.5pt, inner sep=3.5pt, anchor=west, text=GreenProved!75!black,
+      font=\scriptsize, align=left] at (-6.55, 3.15)
+  {Locally finite $2$-chain $S_e$:\\
+   $\partial S_e = e + P_w - P_v$\\
+   $d_K(\operatorname{supp} S_e) \ge R - C_3$};
+
+\node[anchor=west, font=\scriptsize, text=Ink, align=left] at (2.58, 2.30)
+  {Stage $n = R{+}1$: $\lambda^{-n}$-chain};
+\node[anchor=west, font=\scriptsize, text=Ink, align=left] at (2.58, 2.95)
+  {Stage $n = R{+}2$:\\fans of bounded loops};
+\node[anchor=west, font=\scriptsize, text=BlueAccent!70!black, align=left] at (2.58, 3.76)
+  {$\mathrm{diam} \le L_0 \lambda^{-n}$\\(geometric sum)};
+\end{tikzpicture}
+\caption{Geometric construction of the locally finite $2$-chain $S_e$ in Lemma~\ref{lem:7.2}. Above the bounded collar around the quasiconvex subgroup $K$, outward forest rays $P_v, P_w$ converge to $\xi, \eta \in \partial_\infty J$. Dyadic Bonk--Kleiner $\lambda^{-n}$-chains refine the boundary arc so that every filling cell obeys $d_K \ge R - C_3$ and only finitely many stages meet any bounded neighborhood of $K$.}
+\label{fig:outward-forest-fan}
+\end{figure}
+
+If we translate a visual metric from $1$, then we obtain a visual metric $\rho_b$ based at $b$ with $\rho_b(\theta, \theta') \asymp \lambda^{-(\theta \mid \theta')_b}$ for a fixed $\lambda > 1$. Since $J$ is one-ended, $\partial_\infty J$ is connected~\cite[p.~279]{MM}. By Bonk--Kleiner linear connectedness~\cite[Proposition~4]{BK} (see~\cite[Definition~5.1 and Corollary~5.3, p.~155]{MS} for the form we use here), any two points of $\partial_\infty J$ lie in a compact connected subset whose diameter is $\le L_0$ times their $\rho_b$-distance. In any compact connected metric space, since the set of points reachable by $\epsilon$-chains is both open and closed, we can join two points by a finite $\epsilon$-chain for any $\epsilon > 0$.
+
+At level $n = R$ we start with a $\lambda^{-R}$-chain from $\xi$ to $\eta$ inside a connected set of diameter $O(\lambda^{-R})$, and we use the constant chain if $\xi = \eta$. Inductively at every level $n \ge R$, while we keep the old endpoints we replace every consecutive pair in the level-$n$ chain by a $\lambda^{-(n+1)}$-chain inside a connected set through that pair whose diameter is $\le L_0 \lambda^{-n}$. Every point we insert at stage $n$ lies within $L_0 \lambda^{-n}$ of the left endpoint of its parent pair. When we sum the geometric series
+\[
+ \sum_{n=R}^{\infty} L_0 \lambda^{-n} = \frac{L_0 \lambda^{-R}}{1 - \lambda^{-1}},
+\]
+every boundary point $\theta$ at any level satisfies $\rho_b(\xi, \theta) = O(\lambda^{-R})$. By the visual metric comparison and the product inequality, we have $(v \mid \theta)_b \ge R - O(1)$ uniformly across all levels, hence~\eqref{eq:10} holds with one uniform constant $C_2$ for every ray that we construct.
+
+Every boundary point we introduce receives one geodesic ray from $b$ that we keep at all higher levels, and at level $n$ we join successive ray vertices at parameter $n$ by shortest paths to form the level-$n$ cross path, where every step has uniformly bounded length by our Gromov product bound. For every level-$n$ pair, any vertex at parameter $n+1$ on its refining chain has boundary product $\ge n - O(1)$ with the left endpoint, hence it lies within bounded distance of the left endpoint's vertex at parameter $n$.
+
+We connect those parameter-$(n+1)$ vertices to that level-$n$ vertex by bounded-length spokes, which gives us a fan of bounded loops bounded on the sides by vertical ray edges. Since $X$ is simply connected and only finitely many bounded-length edge words exist, we fill every bounded loop by a translate of a fixed finite $2$-chain. If we orient cross paths from the $w$-side to the $v$-side, then all interior spokes and vertical edges cancel in pairs. Stage $n$ therefore has boundary
+\[
+ \partial(\text{stage } n) = (\text{level-}(n{+}1)\text{ cross path}) - (\text{level-}n\text{ cross path}) + (\text{upward } w\text{-edge}) - (\text{upward } v\text{-edge}),
+\]
+and every cell at stage $n$ satisfies $d_K \ge n - O(1)$. At the bottom level $n = R$ the entire level-$R$ cross path lies inside a uniformly bounded ball around $v$ (regardless of how many edges it has), hence we join it by another fan of bounded loops to $e$ and to the parameter-$R$ vertices of the two outer rays.
+
+For the side strips we match every successive vertex of $P_v$ to a nearest vertex on the $\xi$-ray starting at parameter $R$ for $v$, and we do the same for $P_w$ and the $\eta$-ray. By the Morse lemma and edge-length bounds, matching distances and gaps between consecutive matched parameters are uniformly bounded, and at step $j$ the matched parameter is $\ge R + j - O(1)$ by distance to $K$. Between consecutive matches we connect pairs and fill the bounded intervening loops so that we form two locally finite side strips. Backward segments along a ray cancel with forward segments in the oriented chain sum, and parameter monotonicity is unnecessary. If we retain added edges via their defining $2$-cells and sum our fans and side strips with consistent orientations, then we obtain~\eqref{eq:11}, since all intermediate paths cancel and every bounded set meets only finitely many stages; neither an embedded disk nor disjointness of fillings is needed.
+
+\medskip
+\noindent\textbf{Splitting the relations.}
+For every $K$-orbit of sufficiently distant nonforest edges we pick one chain $S_e$ and translate it equivariantly under the free $K$-action with consistent orientations. For any compactly supported $2$-cochain $u$ we define
+\begin{equation}\label{eq:12}
+ P(u) = \sum_e \langle u, S_e \rangle \, e^*,
+\end{equation}
+where we let $e^*$ be the coordinate $1$-cochain on $e$ and sum over one orientation of every distant nonforest edge. By~\eqref{eq:11} every contributing edge has bounded distance to $K$ in terms of $\operatorname{supp}(u)$, hence only finitely many $K$-orbits contribute. For every representative $e$ and every $R' > 0$, the set $\operatorname{supp}(S_e) \cap \{d_K \le R'\}$ is finite since only finitely many stages of the fans and side strips reach $d_K \le R'$ and every stage is finite. Thus only finitely many $K$-translates of $S_e$ meet $\operatorname{supp}(u)$, and~\eqref{eq:12} is a well-defined $kK$-linear map into a direct sum.
+
+For every distant nonforest edge $f$ we compute
+\[
+ \langle df^*, S_e \rangle = \langle f^*, \partial S_e \rangle = \langle f^*, e + P_w - P_v \rangle =
+ \begin{cases}
+ 1 & \text{if } e = f, \\
+ 0 & \text{if } e \ne f.
+ \end{cases}
+\]
+Intersections among the interiors of our $2$-chains $S_e$ do not alter this identity. Thus $P$ splits the coboundary map on the free $kK$-summand $E$ generated by distant nonforest edges, and we have $C^2_c(X;k) = d(E) \oplus \ker P$. Also the coboundary of any forest edge lies in the span of nonforest coboundaries. Indeed, if we apply $d^2 = 0$ to the coordinate $0$-cochain at its initial vertex, then we express that forest coboundary in terms of nonforest coboundaries and incoming forest coboundaries whose initial vertices have strictly smaller $d_K$, and backward induction terminates by finite branching.
+
+Only finitely many nonforest edge orbits remain within bounded distance of $K$. If we quotient $C^2_c(X;k)$ by $d(E)$, then we get the countably generated projective $kK$-module $\ker P$, while the remaining relations form a finitely generated $kK$-submodule. Since $X$ has no $3$-cells, we have proved Lemma~\ref{lem:7.2}.
+\end{proof}
+
+Next we pass from one-ended free factors of $W$ to the edge group $A$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:7.1}]
+By the tree-of-spaces construction in Section~\ref{sec:5}, $W$ has a finite classifying complex of dimension $\le 2$. Thus $D = H^2(W,kW)$ is the cokernel of the top coboundary map between finite free $kW$-modules and is finitely presented over $kW$.
+
+First we check local indicability for any $W$ that satisfies the hypotheses of Theorem~B. The kernel of the exponent map $W \to \mathbb{Z}$ is the increasing union of finite-interval amalgamations of copies of $V$ along free factors, where every such finite amalgamation is free. Every nontrivial finitely generated subgroup of $W$ therefore either maps nontrivially to $\mathbb{Z}$ or lies in a free group, hence it has positive first Betti number.
+
+Since $W$ is torsion-free, every finite edge stabilizer in a splitting of $W$ is trivial. When we apply Stallings' theorem on ends~\cite{S} (as recalled in~\cite[pp.~271--272]{MM}) inductively, the sum of first Betti numbers bounds the number of nontrivial free factors, and we get a free-product decomposition
+\[
+ W = F_0 * J_1 * \cdots * J_q,
+\]
+where $F_0$ is a finite-rank free group and every $J_i$ is one-ended. Every $J_i$ is a finitely generated retract of $W$, hence undistorted, and is therefore quasiconvex and hyperbolic by~\cite[Lemma~1.20]{MM}.
+
+For any two quasiconvex subgroups $A_1, A_2 \le W$, the intersection $A_1 \cap A_2$ is quasiconvex and finitely generated. Indeed, any geodesic between elements of $A_1 \cap A_2$ lies within a bounded neighborhood of both $A_1$ and $A_2$, and pairs $(a_1, a_2) \in A_1 \times A_2$ at bounded distance yield only finitely many differences $a_1^{-1} a_2$, where every difference forms one $(A_1 \cap A_2)$-orbit under simultaneous left translation. In addition, only finitely many double cosets $A_1 g A_2$ have $A_1 \cap g A_2 g^{-1}$ infinite (compare~\cite[Lemma~1.2]{GMRS} when $A_1 = A_2$). For any such coset we pick a shortest $g$ and an element $u \in A_1 \cap g A_2 g^{-1}$ of arbitrarily large word length. In the geodesic quadrilateral with vertices $1, g, ug, u$, a point on $[1,u]$ far beyond $|g|$ from both ends lies within uniformly bounded distance of both $A_1$ and $g A_2$ by thinness, which bounds $d(A_1, g A_2)$ and hence bounds $|g|$.
+
+In the Bass--Serre tree of $W$, every one-ended factor $J$ preserves the connected subtree spanned by translates of the finite union of geodesics from a base vertex to its translates under a finite generating set of $J$. That subtree has finite quotient, and we identify its stabilizers as intersections of $J$ with conjugates of $V$ and $A$, which are finitely generated free groups by quasiconvexity. Every $J$ therefore has a finite classifying complex of dimension $\le 2$.
+
+For every one-ended factor $J$ we let $D_J = H^2(J, kJ)$ and prove $D_J \ne 0$. If $D_J = 0$, then when we collapse a maximal tree downstairs, the compactly supported cochain complex of the universal cover would be exact. Exactness holds in degree $0$ since $J$ is infinite, and in degree $1$ if we integrate a compactly supported cocycle on the simply connected cover and subtract one constant, then we get a function constant outside a finite set by one-endedness and local finiteness. Exactness of this finite free $kJ$-cochain complex would split from the right, and dualizing back over $kJ$ would contradict $H_0(X, k) \ne 0$.
+
+As a classifying space for $W$ we take the wedge of classifying spaces for $F_0$ and the factors $J_i$, and since cells separate by factor in the top coboundary we obtain
+\begin{equation}\label{eq:13}
+ D \simeq \bigoplus_{i=1}^q kW \otimes_{kJ_i} D_{J_i}.
+\end{equation}
+Since $W$ is not free, we have $q \ge 1$ and $D \ne 0$. If we restrict~\eqref{eq:13} to an edge image $A$ and group translates by double cosets $A g J_i$, then we get our Mackey decomposition
+\[
+ \operatorname{Res}_A\bigl(kW \otimes_{kJ_i} D_{J_i}\bigr)
+ \;\simeq\;
+ \bigoplus_{A g J_i} kA \otimes_{k(A \cap g J_i g^{-1})} \operatorname{Res}_{A \cap g J_i g^{-1}}\bigl(g D_{J_i}\bigr).
+\]
+Trivial intersections contribute free $kA$-modules, while only finitely many double cosets have infinite intersection $A \cap g J_i g^{-1}$, and every infinite intersection is quasiconvex in $g J_i g^{-1}$ by undistortion. By Lemma~\ref{lem:7.2} and freeness of $kA$ over its subgroup rings, $D|_{kA}$ is a quotient of a countably generated projective $kA$-module $P$ by a finitely generated $kA$-submodule.
+
+For any countably generated projective $kA$-module $P$, we pick a complement $Q$ with $P \oplus Q \simeq (kA)^{(\mathbb{N})}$ and regroup countably many copies via the Eilenberg swindle so that we obtain
+\[
+ P \oplus (kA)^{(\mathbb{N})} \simeq (kA)^{(\mathbb{N})}.
+\]
+The added summand $(kW)^{(\mathbb{N})}$ in~\eqref{eq:8} restricts over $kA$ to a countably generated free module, hence $D^+|_{kA}$ is a quotient of $(kA)^{(\mathbb{N})}$ by finitely many relations involving only finitely many basis vectors. The remaining basis vectors split off freely, which finishes our proof of Proposition~\ref{prop:7.1} with the same $D^+$ on both sides.
+\end{proof}
+
+\section{Finite-dimensional detection}\label{sec:8}
+
+In this section we prove our finite-dimensional detection step independently. Throughout, we let $k$ be a finite prime field with algebraic closure $\Omega$, and we let $W$ be an HNN extension of a finite-rank free group $V$ with first edge image $A \le V$, second edge embedding $\theta : A \to V$, and stable relation $t a t^{-1} = \theta(a)$ for $a \in A$. We assume only that $V$ is finite-rank free and that both $A$ and $\theta(A)$ are free factors of $V$.
+
+Over a finite extension of $k$ we seek a representation $\rho$ of $V$ and an embedding $j$ of a finite subspace of $D^+$ whose two restrictions to $A$ differ by a power of Frobenius,
+\[
+ \rho(\theta(a)) = \operatorname{Fr}^{\,e_0}\bigl(\rho(a)\bigr) \quad (a \in A), \qquad
+ j(tu) = \operatorname{Fr}^{\,e_0}\bigl(j(u)\bigr) \quad (u \in U).
+\]
+Coordinatewise Frobenius then acts as the stable letter $t$ on a finite-dimensional $k$-vector space, which extends $\rho$ to a $kW$-module that detects $z$. For this we build smooth irreducible marked representation varieties $\mathcal{X} \rightrightarrows \mathcal{Y}$ and prove via the free $kA$-summand of $D^+$ that both restriction maps $p_0, p_1$ are dominant. Then we cut $\mathcal{X}$ to a quasi-finite irreducible slice and apply Hrushovski's twisted Lang--Weil theorem~\cite{Hr, SV, Va} (in the spirit of Borisov and Sapir~\cite{BS}).
+
+\begin{proposition}\label{prop:8.1}
+Let $D$ be a finitely presented left $kW$-module such that $D^+ = D \oplus (kW)^{(\mathbb{N})}$ restricts over $kA$ to a direct sum of a finitely presented $kA$-module and a free $kA$-module. For every nonzero element $z \in D$, there exist a finite-dimensional left $kW$-module $P$ and a $kW$-module homomorphism $D \to P$ sending $z$ to a nonzero vector.
+\end{proposition}
+
+\subsection*{Marked representations of a free group}
+
+For any finite-rank free group $F'$ with basis $\mathcal{B}$ and any finite-dimensional $k$-subspace $U$ of a $kF'$-module $M$, we capture finite-dimensional parts of $M$ that are large enough to witness its defining relations and keep a prescribed nonzero vector $z$ nonzero. For $n \ge 1$ we let $\mathcal{R}(F', \mathcal{B}, U, n)$ be the space of pairs
+\begin{equation}\label{eq:14}
+ (\rho, j), \qquad \rho : F' \to \operatorname{GL}_n(\Omega), \qquad
+ j : U_\Omega \hookrightarrow \Omega^n,
+\end{equation}
+where $U_\Omega = \Omega \otimes_k U$, subject to the partial equivariance conditions
+\begin{equation}\label{eq:15}
+ \rho(b) j(u) = j(bu) \qquad (b \in \mathcal{B},\; u \in U \cap b^{-1}U).
+\end{equation}
+On a $k$-basis of every domain $U \cap b^{-1}U$ these equations are linear and automatically handle inverse steps $b^{-1}$, and we give $\mathcal{R}(F', \mathcal{B}, U, n)$ its reduced locally closed variety structure over $k$.
+
+For $n \ge \dim U$ this variety is smooth, nonempty, and geometrically irreducible. Locally where a chosen maximal minor of $j$ is invertible, we complete $j(U_\Omega)$ by fixed coordinate vectors so that~\eqref{eq:15} determines selected columns of every matrix $\rho(b)$ in an adapted basis, which leaves an open subset of an affine bundle. For any fixed injection $j$, the allowed matrices $\rho(b)$ extend an isomorphism between equal-dimensional subspaces so that for every $b \in \mathcal{B}$ we get a nonempty open subset of an affine space independently. If we act on that irreducible fiber by simultaneous change of basis in $\operatorname{GL}_n$, then we map $\operatorname{GL}_n \times (\text{fiber})$ surjectively onto $\mathcal{R}(F', \mathcal{B}, U, n)$, hence the variety is globally irreducible.
+
+Suppose $M = M_0 \oplus L$, where $M_0$ is finitely presented over $kF'$ and $L$ is free over $kF'$. If we transfer finitely many free generators of $L$ into $M_0$, then any prescribed finite set of vectors lies in $M_0$. Inside $M_0$ we choose finite generators, finite defining relations over $kF'$, and finite word expressions for the prescribed vectors. We let $U \subset M_0$ be the $k$-span of those generators and all intermediate translates we meet as we apply every word from right to left. For any $(\rho, j) \in \mathcal{R}(F', \mathcal{B}, U, n)$, equations~\eqref{eq:15} force the generator images to obey all defining relations and $j$ to agree with the induced map on $U_\Omega$. Since flatness of $\Omega/k$ preserves our presentation, $j$ extends uniquely to an $F'$-module map $M_0 \otimes_k \Omega \to \Omega^n$.
+
+For every additional finite-dimensional subspace $S' \subset M$ containing $U$ and all sufficiently large $n$, a nonempty open subset of $\mathcal{R}(F', \mathcal{B}, U, n)$ admits an $F'$-module map on $M \otimes_k \Omega$ that extends $j$ and is injective on $S'_\Omega$. In our proof we use only the finitely many extra free basis vectors of $L$ needed to express a basis of $S'$. If we assign their images freely, then we get a product of $\mathcal{R}(F', \mathcal{B}, U, n)$ with an affine space on which injectivity on $S'_\Omega$ is an open condition. For nonemptiness we embed into $\Omega^n$ the finite $k$-span of $U$, those extra free generators, and all intermediate translates in the basis expressions for $S'$, and we extend every partial $\mathcal{B}$-action to an invertible matrix in $\operatorname{GL}_n(\Omega)$. If we fix the extra assigned images at the values of this example, then we cut out a nonempty open set on $\mathcal{R}(F', \mathcal{B}, U, n)$, since the unused free generators of $L$ impose no constraints.
+
+\subsection*{The two restrictions}
+
+Here we fix bases $\mathcal{A}$ of $A$ and $\mathcal{V}$ of $V$. We select finite generators of $D$, finite defining relations over $kW$, and a word expression for $z \in D$ in the alphabet $\mathcal{V}^{\pm 1} \cup \{t^{\pm 1}\}$. We trace every word in $D$ from right to left starting at the generators and keep all intermediate vectors. At every step where we apply $t$ we keep its input $u$ as an edge vector, and at every step where we apply $t^{-1}$ we keep its output $u$ so that the required step again reads $u \mapsto tu$.
+
+On $M = D^+$ over $kA$ we apply our construction above with this finite set of edge vectors to get $U \subset D^+$. On the second side of the edge we use $tU \subset D^+$ with the basis $\theta(\mathcal{A})$ acting via the identification by $t$, where we transport both the finitely presented summand and the free complement by $t$. Here we need no $t$-invariance of $U$.
+
+We choose a finite-dimensional $k$-subspace $S \subset D^+$ that contains $U$, $tU$, $z$, the chosen generators of $D$, all retained intermediate vectors, and all intermediate vectors arising when we express every $a \in \mathcal{A}$ and $\theta(a)$ as $\mathcal{V}$-words on bases of the partial domains in~\eqref{eq:15}. We set
+\[
+ \mathcal{X} = \mathcal{R}(V, \mathcal{V}, S, n), \qquad
+ \mathcal{Y} = \mathcal{R}(A, \mathcal{A}, U, n),
+\]
+and we define the two restriction morphisms $p_0, p_1 : \mathcal{X} \rightrightarrows \mathcal{Y}$ by
+\begin{equation}\label{eq:16}
+ p_0(\rho, j) = \bigl(\rho|_A,\; j|_U\bigr), \qquad
+ p_1(\rho, j) = \bigl(\rho \circ \theta,\; u \mapsto j(tu)\bigr).
+\end{equation}
+The extra $\mathcal{V}$-word paths inside $S$ ensure that both morphisms land in $\mathcal{Y}$ even when the images of $\mathcal{A}$ are long words.
+
+Next we prove that both $p_0$ and $p_1$ are dominant for all sufficiently large $n$. We fix one side ($A$ or $\theta(A)$) and extend its copy of $\mathcal{A}$ to a free basis of $V$. Temporarily we enlarge $S$ to a finite-dimensional subspace $S' \subset D^+$ that contains the intermediate paths in this adapted basis for all partial $\mathcal{V}$-actions required by~\eqref{eq:15} on $S$.
+
+By our free-complement extension property (where we use $t^{-1}S'$ in first-side coordinates when we work on the second side), a nonempty open subset of $\mathcal{Y}$ extends to an edge-group module map on $D^+_\Omega$ that is injective on $S'_\Omega$. For every remaining adapted basis generator of $V$, we extend its partial action on the embedded $S'_\Omega$ to an invertible matrix in $\operatorname{GL}_n(\Omega)$. Following our paths included in $S'$ and restricting the marking to $S$ gives us a point of $\mathcal{X}$ that maps to our prescribed point of $\mathcal{Y}$. The adapted bases and temporary spaces $S'$ may differ between the two sides while $\mathcal{X}$ and $\mathcal{Y}$ remain fixed. If we take $n$ above the larger dimension bound, then both $p_0$ and $p_1$ are dominant.
+
+\subsection*{The Frobenius point}
+
+Here we invoke Hrushovski's twisted Lang--Weil theorem~\cite{Hr, Va} in the form~\cite[Corollary~1.7, p.~653]{SV} (compare Borisov and Sapir~\cite{BS} for mapping tori of free-group endomorphisms). For its quasi-finiteness hypothesis we slice $\mathcal{X}$ down to an irreducible subvariety on which both projections are dominant and quasi-finite. Working over $\Omega$, we let $d_0$ be $\dim \mathcal{X} - \dim \mathcal{Y} \ge 0$. On a nonempty affine open $\mathcal{X}_0 \subseteq \mathcal{X}$, we choose regular functions $f_1, \ldots, f_{d_0} \in \Omega[\mathcal{X}_0]$ that form a relative transcendence basis for both extensions $\Omega(\mathcal{X}) / p_0^*\Omega(\mathcal{Y})$ and $\Omega(\mathcal{X}) / p_1^*\Omega(\mathcal{Y})$. Inductively, while we have chosen fewer than $d_0$ functions, the elements algebraic over either intermediate field form two proper subfields of $\Omega(\mathcal{X})$. Neither subfield contains $\Omega[\mathcal{X}_0]$ since its fraction field is $\Omega(\mathcal{X})$, and two proper vector subspaces cannot cover $\Omega[\mathcal{X}_0]$, hence we can pick the next function.
+
+For $f = (f_1, \ldots, f_{d_0})$, both maps
+\[
+ (p_i, f) : \mathcal{X}_0 \longrightarrow \mathcal{Y} \times \mathbb{A}^{d_0} \qquad (i = 0, 1)
+\]
+are dominant and generically finite (separability is unnecessary). For each $i \in \{0, 1\}$, we shrink to an affine open of $\mathcal{Y} \times \mathbb{A}^{d_0}$ and clear denominators in monic equations for coordinate generators of $\mathcal{X}_0$, so $(p_i, f)$ is finite on its preimage $\mathcal{U}_i \subseteq \mathcal{X}_0$. On the nonempty open intersection $\mathcal{X}_1 = \mathcal{U}_0 \cap \mathcal{U}_1$, both restrictions $(p_i, f)|_{\mathcal{X}_1}$ are quasi-finite. Inside $\mathcal{X}_1$ we pick a closed $\Omega$-point, take its fiber under $f$, and let $\mathcal{Z}$ be an irreducible component of that fiber with its reduced structure. Cutting by $d_0$ equations gives $\dim \mathcal{Z} \ge \dim \mathcal{X} - d_0 = \dim \mathcal{Y}$, while quasi-finiteness of $p_i|_{\mathcal{Z}}$ gives $\dim \mathcal{Z} = \dim \overline{p_i(\mathcal{Z})} \le \dim \mathcal{Y}$, hence $p_0|_{\mathcal{Z}}, p_1|_{\mathcal{Z}} : \mathcal{Z} \to \mathcal{Y}$ are dominant and quasi-finite (including when $d_0 = 0$).
+
+Since $\mathcal{Y}$ is defined over $k$, we apply~\cite[Corollary~1.7]{SV} (following from~\cite[Theorem~1.3(b), p.~652]{SV}) to $(p_0|_{\mathcal{Z}}, p_1|_{\mathcal{Z}})$, where $\mathcal{Z}$ may be defined over $\Omega$ (or over a finite extension of $k$), to get $(\rho, j) \in \mathcal{Z}(\Omega)$ and an integer $e_0 \ge 1$ satisfying
+\begin{equation}\label{eq:17}
+ p_1(\rho, j) = \operatorname{Fr}^{\,e_0}\bigl(p_0(\rho, j)\bigr),
+\end{equation}
+where $\operatorname{Fr}$ raises coordinates to the $|k|$-th power.
+
+We choose a finite extension $k'/k$ containing all entries of $\rho(\mathcal{V})$ and $j$, and let $T$ be the invertible $k$-linear operator given by coordinatewise $\operatorname{Fr}^{\,e_0}$ on $P = (k')^n$. In coordinates~\eqref{eq:17} reads
+\[
+ T \rho(a) T^{-1} = \rho(\theta(a)) \quad (a \in A), \qquad
+ T j(u) = j(tu) \quad (u \in U),
+\]
+since $j$ is defined on the $k$-space $U$ and raising its entries to $|k|^{e_0}$ applies $T$. From the first identity we extend $\rho$ to a $kW$-module structure on $P$ with $t$ acting as $T$. From the second identity (with invertibility of $T$ for $t^{-1}$) and~\eqref{eq:15} for $V$, every letter along our retained paths acts as prescribed, hence the generator images obey every defining relation of $D$ over $kW$. Thus we get a $kW$-module homomorphism $D \to P$ sending $z$ to $j(z) \ne 0$, which proves Proposition~\ref{prop:8.1}. \qed
+
+\section{Proofs of the theorems}\label{sec:9}
+
+\begin{proof}[Proof of Theorem~B]
+Suppose $W$ is not free, and fix a finite prime field $k$. By Propositions~\ref{prop:7.1} and~\ref{prop:8.1}, $D = H^2(W, kW)$ is nonzero and admits a nonzero left $kW$-module homomorphism $\varphi : D \to P$ into a finite-dimensional left $kW$-module $P$. Over $k$ we let $M = \operatorname{Hom}_k(P, k)$ with the contragredient left $kW$-action, and we write $D_{\mathrm{right}} = H^2(W, kW)$ for the original right $kW$-module. Our left-module convention sends $d \cdot w$ to $w^{-1}\varphi(d)$, so if we evaluate against $\varphi$, then we define a nonzero $k$-linear functional on $D_{\mathrm{right}} \otimes_{kW} M$. Since $W$ has a finite free cellular resolution of length $2$, when we tensor its top cokernel we obtain
+\[
+ H^2(W, M) \simeq D_{\mathrm{right}} \otimes_{kW} M \ne 0,
+\]
+which proves Theorem~B.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~A]
+Inside $G$ we let $W \le G$ be our finite-index HNN subgroup from Section~\ref{sec:5}, and we let $M$ be any finite-dimensional left $kW$-module over a finite prime field $k$. From~\eqref{eq:2} and the exact sequence defining $H^1(W, M)$ as $Z^1(W, M)$ modulo principal crossed homomorphisms, we have
+\[
+ \dim H^1(W, M) = (a(W) - 1)\dim M + \dim H^0(W, M).
+\]
+By~\eqref{eq:7} the Euler characteristic of the finite free cellular cochain complex of $W$ with coefficients in $M$ is $(1 - a(W))\dim M$, hence
+\[
+ \dim H^0(W, M) - \dim H^1(W, M) + \dim H^2(W, M) = (1 - a(W))\dim M.
+\]
+From both equations we get $\dim H^2(W, M) = 0$ for every finite-dimensional $kW$-module $M$, and by Lemma~\ref{lem:6.1} and Theorem~B we deduce that $W$ is free.
+
+As in Proposition~\ref{prop:7.1}, via local indicability and Stallings' theorem~\cite{S} we split $G$ as a free product of a finite-rank free group and finitely many one-ended groups. No one-ended factor $J$ can occur, since if one did then $J \cap W$ would be a finite-index free subgroup of $J$, yet every finitely generated infinite free group has $2$ or infinitely many ends. A finite transversal gives a bounded-displacement retract and bounded path replacements send paths outside large balls to paths outside any prescribed ball, so finite-index inclusion is a quasi-isometry of Cayley graphs and preserves the number of ends. Thus $G$ is free, and by abelianization its rank is $r$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Our method stops at two natural boundaries. First, we use all finite quotients rather than solvable quotients alone: in Section~\ref{sec:9}, finite solvable quotients control $H^2(W, M)$ only when the image of $W$ acting on $M$ is solvable, while Theorem~B produces finite-field representations in $\operatorname{GL}_n(k')$ with no solvability restriction. Second, our proof gives no contradiction for closed hyperbolic surface groups. As we noted in Section~\ref{sec:intro}, a closed surface group can itself be an acylindrical HNN extension of a free group in which both edge maps identify free factors (for genus two, $\langle a,b,c,t \mid tct^{-1} = [a,b]c\rangle$), and its second cohomology with finite coefficients is nonzero, just as Theorem~B predicts. If we want to extend profinite rigidity to surface groups, then we need a mechanism that distinguishes surface groups among nonfree two-dimensional splittings. We highlight three open questions.
+
+\begin{openquestion}[Surface groups, {\cite[Conjecture~3]{JZ}}, {\cite[Conjecture~1.2]{Mo}}]\label{oq:surface}
+Let $\Sigma$ be the fundamental group of a closed hyperbolic surface, and let $G$ be a finitely generated residually finite group with $\widehat{G} \simeq \widehat{\Sigma}$. Must $G$ be isomorphic to $\Sigma$?
+\end{openquestion}
+
+\begin{openquestion}[Prosolvable genus of free groups, {\cite[Conjecture~2]{JZ}}]\label{oq:prosolvable}
+Let $G$ be a finitely generated residually-(finite solvable) group whose prosolvable completion is isomorphic to the prosolvable completion of a free group $F_r$. Must $G$ be isomorphic to $F_r$?
+\end{openquestion}
+
+\begin{openquestion}[Finite-coefficient detection beyond HNN extensions]\label{oq:detection}
+Let $W$ be a torsion-free hyperbolic group with a finite two-dimensional classifying complex. If $H^2(W, M) = 0$ for every finite-dimensional module $M$ over every finite prime field, must $W$ be free?
+\end{openquestion}
+
+Theorem~B answers Open Question~\ref{oq:detection} affirmatively for acylindrical free-factor HNN extensions of free groups. The parenthetical question in~\cite[Problem~5.48]{K} on free soluble groups likewise remains open.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{GMRS}
+
+\bibitem[B67]{B67}
+G.~Baumslag, \emph{Groups with the same lower central sequence as a relatively free group. I. The groups}, Transactions of the American Mathematical Society \textbf{129} (1967), 308--321. \href{https://doi.org/10.1090/S0002-9947-1967-0217157-3}{doi:10.1090/S0002-9947-1967-0217157-3}
+
+\bibitem[BK]{BK}
+M.~Bonk and B.~Kleiner, \emph{Quasi-hyperbolic planes in hyperbolic groups}, Proceedings of the American Mathematical Society \textbf{133} (2005), 2491--2494. \href{https://doi.org/10.1090/S0002-9939-05-07564-7}{doi:10.1090/S0002-9939-05-07564-7}
+
+\bibitem[BS]{BS}
+A.~Borisov and M.~Sapir, \emph{Polynomial maps over finite fields and residual finiteness of mapping tori of group endomorphisms}, Inventiones Mathematicae \textbf{160} (2005), 341--356. \href{https://doi.org/10.1007/s00222-004-0411-2}{doi:10.1007/s00222-004-0411-2}
+
+\bibitem[F]{F}
+S.~P. Fisher, \emph{On the cohomological dimension of kernels of maps to $\mathbb{Z}$}, Geometry \& Topology \textbf{30} (2026), 373--388. \href{https://doi.org/10.2140/gt.2026.30.373}{doi:10.2140/gt.2026.30.373}
+
+\bibitem[GMRS]{GMRS}
+R.~Gitik, M.~Mitra, E.~Rips, and M.~Sageev, \emph{Widths of subgroups}, Transactions of the American Mathematical Society \textbf{350} (1998), 321--329. \href{https://doi.org/10.1090/S0002-9947-98-01792-9}{doi:10.1090/S0002-9947-98-01792-9}
+
+\bibitem[Hr]{Hr}
+E.~Hrushovski, \emph{The elementary theory of the Frobenius automorphisms}, arXiv:math/0406514 (2004).
+
+\bibitem[J21]{J21}
+A.~Jaikin-Zapirain, \emph{The universality of Hughes-free division rings}, Selecta Mathematica, New Series \textbf{27} (2021), article 74. \href{https://doi.org/10.1007/s00029-021-00691-w}{doi:10.1007/s00029-021-00691-w}
+
+\bibitem[JZ]{JZ}
+A.~Jaikin-Zapirain, \emph{The finite and solvable genus of finitely generated free and surface groups}, Research in the Mathematical Sciences \textbf{10} (2023), article 44. \href{https://doi.org/10.1007/s40687-023-00408-9}{doi:10.1007/s40687-023-00408-9}
+
+\bibitem[K]{K}
+E.~I. Khukhro and V.~D. Mazurov (eds.), \emph{Unsolved Problems in Group Theory. The Kourovka Notebook}, no.~21, Novosibirsk, 2026, arXiv:1401.0300v52 (V.~N. Remeslennikov, Problem~5.48, fifth issue, 1976, p.~18).
+
+\bibitem[Ki]{Ki}
+D.~Kielak, \emph{Residually finite rationally solvable groups and virtual fibring}, Journal of the American Mathematical Society \textbf{33} (2020), 451--486. \href{https://doi.org/10.1090/jams/936}{doi:10.1090/jams/936}
+
+\bibitem[MS]{MS}
+J.~M. Mackay and A.~Sisto, \emph{Quasi-hyperbolic planes in relatively hyperbolic groups}, Annales Academi\ae{} Scientiarum Fennic\ae{} Mathematica \textbf{45} (2020), 139--174. \href{https://doi.org/10.5186/aasfm.2020.4511}{doi:10.5186/aasfm.2020.4511}
+
+\bibitem[MM]{MM}
+J.~P. MacManus, \emph{Deciding if a hyperbolic group splits over a given quasiconvex subgroup}, Groups, Geometry, and Dynamics \textbf{20} (2026), 271--305. \href{https://doi.org/10.4171/GGD/816}{doi:10.4171/GGD/816}
+
+\bibitem[M14]{M14}
+A.~Martin, \emph{Non-positively curved complexes of groups and boundaries}, Geometry \& Topology \textbf{18} (2014), 31--102. \href{https://doi.org/10.2140/gt.2014.18.31}{doi:10.2140/gt.2014.18.31}
+
+\bibitem[M15]{M15}
+A.~Martin, \emph{Combination of universal spaces for proper actions}, Journal of Homotopy and Related Structures \textbf{10} (2015), 803--820. \href{https://doi.org/10.1007/s40062-014-0084-5}{doi:10.1007/s40062-014-0084-5}
+
+\bibitem[M17]{M17}
+A.~Martin, \emph{Complexes of groups and geometric small cancelation over graphs of groups}, Bulletin de la Soci\'et\'e Math\'ematique de France \textbf{145} (2017), 193--223.
+
+\bibitem[Mo]{Mo}
+I.~Morales, \emph{On the profinite rigidity of free and surface groups}, Mathematische Annalen \textbf{390} (2024), 1507--1540. \href{https://doi.org/10.1007/s00208-023-02785-6}{doi:10.1007/s00208-023-02785-6}
+
+\bibitem[Re18]{Re18}
+A.~W. Reid, \emph{Profinite rigidity}, in \emph{Proceedings of the International Congress of Mathematicians---Rio de Janeiro 2018}, Vol.~II, Invited Lectures, World Scientific, 2018, pp.~1193--1216. \href{https://doi.org/10.1142/9789813272880_0093}{doi:10.1142/9789813272880\_0093}
+
+\bibitem[RZ]{RZ}
+L.~Ribes and P.~Zalesskii, \emph{Profinite Groups}, second edition, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) \textbf{40}, Springer, Berlin, 2010. \href{https://doi.org/10.1007/978-3-642-01642-4}{doi:10.1007/978-3-642-01642-4}
+
+\bibitem[SV]{SV}
+K.~V. Shuddhodan and Y.~Varshavsky, \emph{The Hrushovski--Lang--Weil estimates}, Algebraic Geometry \textbf{9} (2022), 651--687. \href{https://doi.org/10.14231/AG-2022-020}{doi:10.14231/AG-2022-020}
+
+\bibitem[S]{S}
+J.~R. Stallings, \emph{On torsion-free groups with infinitely many ends}, Annals of Mathematics (2) \textbf{88} (1968), 312--334. \href{https://doi.org/10.2307/1970577}{doi:10.2307/1970577}
+
+\bibitem[TI]{TI}
+A.~Tursunbaev and E.~Ignatev, \emph{The strong parafree conjecture and the Baumslag--Mikhailov problem}, preprint, arXiv:2612.22867v1 (14 December 2026).
+
+\bibitem[Va]{Va}
+Y.~Varshavsky, \emph{Intersection of a correspondence with a graph of Frobenius}, Journal of Algebraic Geometry \textbf{27} (2018), 1--20. \href{https://doi.org/10.1090/jag/676}{doi:10.1090/jag/676}
+
+\bibitem[W18]{W18}
+H.~Wilton, \emph{Essential surfaces in graph pairs}, Journal of the American Mathematical Society \textbf{31} (2018), 893--919. \href{https://doi.org/10.1090/jams/901}{doi:10.1090/jams/901}
+
+\end{thebibliography}
+
+\end{document}
