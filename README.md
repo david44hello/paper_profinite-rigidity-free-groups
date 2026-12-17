@@ -2,7 +2,8 @@
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v201` (December 17, 2026)  
-**Zenodo Concept DOI:** [10.5281/zenodo.25317712](https://doi.org/10.5281/zenodo.25317712)
+**Zenodo Concept DOI:** [10.5281/zenodo.25317712](https://doi.org/10.5281/zenodo.25317712)  
+**Hexagon:** [hexagon:2612.03296](https://hexagonmath.org/2612.03296)
 
 This repository contains the frozen manuscript (`v201`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Remeslennikov's (1976) Conjecture Proved; Finite Quotients Uniquely Identify Free Groups*.
 
