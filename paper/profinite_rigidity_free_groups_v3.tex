@@ -49,20 +49,31 @@
 \subjclass[2020]{Primary 20E26; Secondary 20E05, 20E08, 20E18, 20F67, 20J06}
 \keywords{profinite rigidity, free groups, Remeslennikov's conjecture, acylindrical HNN extensions, group cohomology, Lang--Weil estimates}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
-\vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\vspace{-1.5\baselineskip}
+\footnotesize \href{https://doi.org/10.5281/zenodo.25317713}{December 17, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/CXPFT.OJRAF}{mathpreprints.org/CXPFT.OJRAF}
 \end{center}
-\vspace{0.5\baselineskip}
+\vspace{0.25\baselineskip}
 
 \begin{abstract}
-We prove Remeslennikov's conjecture for free groups: if a finitely generated residually finite group and a free group have the same finite quotients, then they are isomorphic. No finite presentation, subgroup separability, or geometric hypothesis on the competing group is required. Passing to a finite-index subgroup, we build an acylindrical HNN extension of a finite-rank free group in which both edge maps identify free factors. To rule out nonfree splittings, we use boundary geometry of hyperbolic one-ended factors to control compactly supported cohomology over an edge group. We then form a correspondence between marked representation varieties and apply Hrushovski's twisted Lang--Weil theorem to detect any nonzero group-ring cohomology class in a finite-dimensional module over a finite field. The deduction of the main results from the stated inputs is verified in Lean.\footnotemark
+We prove Remeslennikov's conjecture for free groups: if a finitely generated residually finite group and a free group have the same finite quotients, then they are isomorphic. No finite presentation, subgroup separability, or geometric hypothesis on the competing group is required. Passing to a finite-index subgroup, we build an acylindrical HNN extension of a finite-rank free group in which both edge maps identify free factors. To rule out nonfree splittings, we use boundary geometry of hyperbolic one-ended factors to control compactly supported cohomology over an edge group. We then form a correspondence between marked representation varieties and apply Hrushovski's twisted Lang--Weil theorem to detect any nonzero group-ring cohomology class in a finite-dimensional module over a finite field.\footnotemark[2]
 \end{abstract}
-\footnotetext{The deduction of Theorems~A and~B from the results of Sections~3--8 (which are not formalized except as listed here) is verified in Lean~4, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. In detail, we verify the rank formula~\eqref{eq:1}, formula~\eqref{eq:2} over finite fields, Lemma~\ref{lem:5.1}, the final step of Lemma~\ref{lem:5.2} (given~\cite[Theorem~1.1]{JZ}), the vanishing of $H^2(W,M)$ for the splitting of Section~\ref{sec:5}, the passage from Propositions~\ref{prop:7.1} and~\ref{prop:8.1} to Theorem~B, and the deduction of Theorem~A from four explicit inputs: \cite[Theorem~1.1]{JZ}, Stallings' theorem~\cite{S}, the splitting of Sections~\ref{sec:3}--\ref{sec:6}, and Propositions~\ref{prop:7.1} and~\ref{prop:8.1}. Lean source: \url{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/v2/lean}}
+{\renewcommand{\footnotesize}{\fontsize{6.8}{7.8}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 06:40 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25317713}{doi:10.5281/zenodo.25317713} (latest \href{https://doi.org/10.5281/zenodo.25317712}{25317712}) $\cdot$ \href{https://hexagonmath.org/2612.03296}{Hexagon 2612.03296}
+\item \textbf{2026-12-17, 19:05 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25340785}{doi:10.5281/zenodo.25340785} $\cdot$ \href{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 13:15 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25566998}{doi:10.5281/zenodo.25566998} $\cdot$ \href{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_profinite-rigidity-free-groups/tree/v2/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 14 of 19 checked statements are proved unconditionally (the finite-rank, profinite-completion, small-rank, residual-p torsion-freeness and local indicability, equation~1, equation~2 over finite fields, and cocycle-surjectivity steps of~Section~2, the s equals zero step of~Section~3, the Eilenberg swindle closing~Proposition~7.1, the Frobenius-point HNN action of~Section~8, and the cohomology-dimension, Euler-characteristic, HNN second-cohomology vanishing, and abelianization-rank steps of~Section~9), and 5 (Lemma~5.1, its version for finite-index subgroups of~G, the final permutation step of~Lemma~5.2, the final deduction of~Theorem~B in~Section~9, and the assembly of~Theorem~A) are proved from Theorem~1.1 of~\cite{JZ}, Stallings' theorem~\cite{S}, equation~1 when~Lemma~5.1 is stated abstractly for~H, the finite-index acylindrical free-factor HNN splitting and Euler-characteristic identity of~Sections~3--6, and the joint finite-dimensional detection conclusion of~Propositions~7.1 and~8.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Characteristic-zero equation~2, Lemmas~3.1, 4.1, 5.2, 6.1, and~7.2, the Bass--Serre tree arguments of~Section~5, the hyperbolicity step of~Section~6, Propositions~7.1 and~8.1, and~Theorem~B as standalone results are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
@@ -368,7 +379,7 @@ As our middle subgroup inside $N$, we let $B_0$ be generated by the loop generat
 
 \section{Freeness of the middle and the splitting}\label{sec:5}
 
-In Lemma~\ref{lem:5.1} we prove a single normalizer obstruction from which we draw two conclusions: we show that the finitely generated middle $B_0$ is free (Lemma~\ref{lem:5.2}), and in Section~\ref{sec:6} we prove that the resulting HNN splitting is acylindrical (Lemma~\ref{lem:6.1}).
+In Lemma~\ref{lem:5.1} we prove a single normalizer obstruction (compare also Wang~\cite[Theorem~3.3(2)]{Wa26}, which shows that every nontrivial finitely generated normal subgroup of a finitely generated noncyclic subgroup of $G$ has finite index), from which we draw two conclusions: we show that the finitely generated middle $B_0$ is free (Lemma~\ref{lem:5.2}), and in Section~\ref{sec:6} we prove that the resulting HNN splitting is acylindrical (Lemma~\ref{lem:6.1}).
 
 \begin{lemma}\label{lem:5.1}
 No nontrivial finitely generated subgroup of $N$ is normalized by an element of $H$ on which $\chi$ is nonzero.
@@ -868,7 +879,7 @@ Let $W$ be a torsion-free hyperbolic group with a finite two-dimensional classif
 Theorem~B answers Open Question~\ref{oq:detection} affirmatively for acylindrical free-factor HNN extensions of free groups. The parenthetical question in~\cite[Problem~5.48]{K} on free soluble groups likewise remains open.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{GMRS}
 
@@ -937,6 +948,9 @@ A.~Tursunbaev and E.~Ignatev, \emph{The strong parafree conjecture and the Baums
 
 \bibitem[Va]{Va}
 Y.~Varshavsky, \emph{Intersection of a correspondence with a graph of Frobenius}, Journal of Algebraic Geometry \textbf{27} (2018), 1--20. \href{https://doi.org/10.1090/jag/676}{doi:10.1090/jag/676}
+
+\bibitem[Wa26]{Wa26}
+D.~Wang, \emph{On groups profinitely isomorphic to free groups}, preprint, \href{https://arxiv.org/abs/2612.20686}{arXiv:2612.20686v1} (13 December 2026).
 
 \bibitem[W18]{W18}
 H.~Wilton, \emph{Essential surfaces in graph pairs}, Journal of the American Mathematical Society \textbf{31} (2018), 893--919. \href{https://doi.org/10.1090/jams/901}{doi:10.1090/jams/901}
